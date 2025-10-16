@@ -9,6 +9,7 @@ import (
 	g "github.com/maragudk/gomponents"
 	. "github.com/maragudk/gomponents/html"
 	"quinn.io/file-browser/internal/config"
+	"quinn.io/file-browser/internal/metadata"
 )
 
 // FileList renders a list of files and directories
@@ -109,17 +110,36 @@ func FileItem(path string, entry os.DirEntry) g.Node {
 		iconNode = Span(Class("icon"), g.Text(icon))
 	}
 
-	return Div(
-		Class("file-item file"),
+	// Extract EXIF metadata for supported images
+	var metadataNode g.Node
+	if isImage && isExifSupported(entry.Name()) {
+		// Get the full path - we need to construct it from the server's base path
+		// For now, extract metadata if the file exists
+		if exifData, err := metadata.ExtractExif(path); err == nil {
+			metadataNode = renderExifData(exifData)
+		}
+	}
+
+	nodes := []g.Node{
 		iconNode,
 		Span(Class("name"), g.Text(entry.Name())),
 		Span(Class("size"), g.Text(sizeStr)),
 		Span(Class("modified"), g.Text(modTimeStr)),
-		A(
-			Href("/download"+path),
-			Class("download-btn"),
-			g.Text("⬇️ Download"),
-		),
+	}
+
+	if metadataNode != nil {
+		nodes = append(nodes, metadataNode)
+	}
+
+	nodes = append(nodes, A(
+		Href("/download"+path),
+		Class("download-btn"),
+		g.Text("⬇️ Download"),
+	))
+
+	return Div(
+		Class("file-item file"),
+		g.Group(nodes),
 	)
 }
 
@@ -132,6 +152,75 @@ func IsImageFile(filename string) bool {
 	default:
 		return false
 	}
+}
+
+// isExifSupported checks if the file format supports EXIF metadata
+func isExifSupported(filename string) bool {
+	ext := strings.ToLower(filepath.Ext(filename))
+	// EXIF is primarily in JPEG and TIFF-based formats
+	switch ext {
+	case ".jpg", ".jpeg", ".tif", ".tiff":
+		return true
+	default:
+		return false
+	}
+}
+
+// renderExifData creates a node to display EXIF metadata
+func renderExifData(exif *metadata.ImageMetadata) g.Node {
+	var items []string
+
+	// Camera info
+	if exif.CameraModel != "" {
+		camera := exif.CameraModel
+		if exif.CameraMake != "" && !strings.Contains(exif.CameraModel, exif.CameraMake) {
+			camera = exif.CameraMake + " " + camera
+		}
+		items = append(items, "📷 "+camera)
+	}
+
+	// Dimensions
+	if exif.Width > 0 && exif.Height > 0 {
+		items = append(items, fmt.Sprintf("📐 %dx%d", exif.Width, exif.Height))
+	}
+
+	// Date taken
+	if exif.DateTaken != nil {
+		items = append(items, "📅 "+exif.DateTaken.Format("2006-01-02 15:04"))
+	}
+
+	// Camera settings
+	var settings []string
+	if exif.FocalLength != "" {
+		settings = append(settings, exif.FocalLength)
+	}
+	if exif.FNumber != "" {
+		settings = append(settings, exif.FNumber)
+	}
+	if exif.ExposureTime != "" {
+		settings = append(settings, exif.ExposureTime)
+	}
+	if exif.ISO != "" {
+		settings = append(settings, "ISO "+exif.ISO)
+	}
+	if len(settings) > 0 {
+		items = append(items, "⚙️ "+strings.Join(settings, ", "))
+	}
+
+	// GPS coordinates
+	if exif.Latitude != nil && exif.Longitude != nil {
+		items = append(items, fmt.Sprintf("📍 %.6f, %.6f", *exif.Latitude, *exif.Longitude))
+	}
+
+	if len(items) == 0 {
+		return nil
+	}
+
+	// Create a metadata section
+	return Span(
+		Class("metadata"),
+		g.Text(strings.Join(items, " • ")),
+	)
 }
 
 // GetFileIcon returns an emoji icon based on file extension

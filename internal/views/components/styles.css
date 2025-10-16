@@ -98,7 +98,8 @@ h1 {
 
 .file-item {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
+	flex-wrap: wrap;
 	padding: 12px 15px;
 	border: 1px solid var(--color-border-primary);
 	border-radius: 5px;
@@ -179,6 +180,17 @@ h1 {
 
 .file-item .download-btn:hover {
 	background-color: var(--color-bg-download-hover);
+}
+
+.file-item .metadata {
+	margin-left: 72px;
+	margin-right: auto;
+	color: var(--color-text-secondary);
+	font-size: 12px;
+	line-height: 1.4;
+	display: block;
+	width: 100%;
+	margin-top: 4px;
 }
 
 .empty {
