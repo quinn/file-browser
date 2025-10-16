@@ -15,8 +15,10 @@ require (
 	github.com/ebitengine/purego v0.8.4 // indirect
 	github.com/golang-jwt/jwt v3.2.2+incompatible // indirect
 	github.com/gopherjs/gopherjs v1.17.2 // indirect
+	github.com/inokone/golibraw v1.0.2 // indirect
 	github.com/jupiterrider/ffi v0.5.0 // indirect
 	github.com/labstack/gommon v0.4.2 // indirect
+	github.com/lmittmann/ppm v1.0.2 // indirect
 	github.com/mattn/go-colorable v0.1.13 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/rwcarlsen/goexif v0.0.0-20190401172101-9e8deecbddbd // indirect

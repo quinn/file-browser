@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	fitz "github.com/gen2brain/go-fitz"
+	raw "github.com/inokone/golibraw"
 	resvg "github.com/kanrichan/resvg-go"
 	"github.com/labstack/echo/v4"
 	_ "github.com/oov/psd"
@@ -66,6 +67,8 @@ func (s *Server) previewHandler(c echo.Context) error {
 		img, err = decodePDF(absPath)
 	case ".ai":
 		img, err = decodeAI(absPath)
+	case ".crw":
+		img, err = decodeCRW(absPath)
 	default:
 		// Standard image formats (jpg, png, gif, webp)
 		file, err := os.Open(absPath)
@@ -103,6 +106,7 @@ func isImageExtension(ext string) bool {
 		".svg":  true,
 		".pdf":  true,
 		".ai":   true,
+		".crw":  true,
 	}
 	return imageExtensions[ext]
 }
@@ -279,6 +283,41 @@ func decodePostScript(path string) (image.Image, error) {
 	img, err := png.Decode(imgFile)
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode rendered PNG: %w", err)
+	}
+
+	return img, nil
+}
+
+// decodeCRW decodes Canon Raw (CRW) files using LibRaw
+func decodeCRW(path string) (image.Image, error) {
+	// Try to extract embedded thumbnail first (faster)
+	// Create temporary file for thumbnail
+	tmpFile, err := os.CreateTemp("", "crw-thumb-*.jpg")
+	if err != nil {
+		return nil, fmt.Errorf("failed to create temp file: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	tmpFile.Close()
+	defer os.Remove(tmpPath)
+
+	// Try extracting the embedded thumbnail
+	err = raw.ExtractThumbnail(path, tmpPath)
+	if err == nil {
+		// Successfully extracted thumbnail, decode it
+		thumbFile, err := os.Open(tmpPath)
+		if err == nil {
+			defer thumbFile.Close()
+			img, _, err := image.Decode(thumbFile)
+			if err == nil {
+				return img, nil
+			}
+		}
+	}
+
+	// If thumbnail extraction failed, do full RAW processing
+	img, err := raw.ImportRaw(path)
+	if err != nil {
+		return nil, fmt.Errorf("failed to import RAW file: %w", err)
 	}
 
 	return img, nil

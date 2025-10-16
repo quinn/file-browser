@@ -147,7 +147,7 @@ func FileItem(path string, entry os.DirEntry) g.Node {
 func IsImageFile(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
 	switch ext {
-	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".psd", ".svg", ".pdf", ".ai":
+	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".psd", ".svg", ".pdf", ".ai", ".crw":
 		return true
 	default:
 		return false
@@ -157,9 +157,9 @@ func IsImageFile(filename string) bool {
 // isExifSupported checks if the file format supports EXIF metadata
 func isExifSupported(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
-	// EXIF is primarily in JPEG and TIFF-based formats
+	// EXIF is in JPEG, TIFF-based formats, and RAW formats
 	switch ext {
-	case ".jpg", ".jpeg", ".tif", ".tiff":
+	case ".jpg", ".jpeg", ".tif", ".tiff", ".crw":
 		return true
 	default:
 		return false
@@ -231,7 +231,7 @@ func GetFileIcon(filename string) string {
 		return "📄"
 	case ".pdf":
 		return "📕"
-	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".svg", ".webp", ".ai":
+	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".svg", ".webp", ".ai", ".crw":
 		return "🖼️"
 	case ".mp4", ".avi", ".mkv", ".mov":
 		return "🎬"
