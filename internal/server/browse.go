@@ -39,7 +39,7 @@ func (s *Server) browseHandler(c echo.Context) error {
 		return c.String(http.StatusInternalServerError, "Error reading directory")
 	}
 
-	page := pages.Browse(requestedPath, entries)
+	page := pages.Browse(requestedPath, absPath, entries)
 	var buf bytes.Buffer
 	_ = page.Render(&buf)
 	return c.HTML(http.StatusOK, buf.String())

@@ -9,11 +9,11 @@ import (
 )
 
 // Browse renders the file browser page
-func Browse(currentPath string, entries []os.DirEntry) g.Node {
+func Browse(currentPath string, absolutePath string, entries []os.DirEntry) g.Node {
 	return components.Layout(
 		"File Browser - "+currentPath,
 		H1(g.Text("File Browser")),
 		components.Breadcrumb(currentPath),
-		components.FileList(currentPath, entries),
+		components.FileList(currentPath, absolutePath, entries),
 	)
 }

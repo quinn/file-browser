@@ -13,7 +13,7 @@ import (
 )
 
 // FileList renders a list of files and directories
-func FileList(currentPath string, entries []os.DirEntry) g.Node {
+func FileList(currentPath string, absolutePath string, entries []os.DirEntry) g.Node {
 	var items []g.Node
 
 	// Parent directory link (if not at root)
@@ -51,7 +51,8 @@ func FileList(currentPath string, entries []os.DirEntry) g.Node {
 	// Render files
 	for _, entry := range files {
 		itemPath := filepath.Join(currentPath, entry.Name())
-		items = append(items, FileItem(itemPath, entry))
+		absItemPath := filepath.Join(absolutePath, entry.Name())
+		items = append(items, FileItem(itemPath, absItemPath, entry))
 	}
 
 	if len(items) == 0 {
@@ -80,7 +81,8 @@ func DirectoryItem(path string, entry os.DirEntry) g.Node {
 }
 
 // FileItem renders a single file item
-func FileItem(path string, entry os.DirEntry) g.Node {
+// path is the relative path for URLs, absolutePath is the full filesystem path
+func FileItem(path string, absolutePath string, entry os.DirEntry) g.Node {
 	info, err := entry.Info()
 	var sizeStr string
 	var modTimeStr string
@@ -113,9 +115,8 @@ func FileItem(path string, entry os.DirEntry) g.Node {
 	// Extract EXIF metadata for supported images
 	var metadataNode g.Node
 	if isImage && isExifSupported(entry.Name()) {
-		// Get the full path - we need to construct it from the server's base path
-		// For now, extract metadata if the file exists
-		if exifData, err := metadata.ExtractExif(path); err == nil {
+		// Use the absolute filesystem path for EXIF extraction
+		if exifData, err := metadata.ExtractExif(absolutePath); err == nil {
 			metadataNode = renderExifData(exifData)
 		} else {
 			// Display error message if EXIF extraction fails
