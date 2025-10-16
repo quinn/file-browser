@@ -16,6 +16,7 @@ import (
 	resvg "github.com/kanrichan/resvg-go"
 	"github.com/labstack/echo/v4"
 	_ "github.com/oov/psd"
+	_ "golang.org/x/image/bmp"
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 )
@@ -91,6 +92,7 @@ func isImageExtension(ext string) bool {
 		".jpeg": true,
 		".png":  true,
 		".gif":  true,
+		".bmp":  true,
 		".webp": true,
 		".psd":  true,
 		".svg":  true,
