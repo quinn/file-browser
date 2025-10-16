@@ -1,0 +1,193 @@
+:root {
+	--color-bg-primary: #f5f5f5;
+	--color-bg-container: #ffffff;
+	--color-bg-breadcrumb: #e9ecef;
+	--color-bg-file-item: transparent;
+	--color-bg-file-item-hover: #f8f9fa;
+	--color-bg-directory: #e7f3ff;
+	--color-bg-directory-hover: #cfe5ff;
+	--color-bg-download: #28a745;
+	--color-bg-download-hover: #218838;
+	
+	--color-text-primary: #333333;
+	--color-text-secondary: #6c757d;
+	--color-text-link: #007bff;
+	--color-text-link-hover: #0056b3;
+	--color-text-white: #ffffff;
+	
+	--color-border-primary: #dee2e6;
+	--color-border-accent: #007bff;
+	
+	--color-shadow-light: rgba(0, 0, 0, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-bg-primary: #1a1a1a;
+		--color-bg-container: #2d2d2d;
+		--color-bg-breadcrumb: #3a3a3a;
+		--color-bg-file-item: transparent;
+		--color-bg-file-item-hover: #3a3a3a;
+		--color-bg-directory: #1e3a5f;
+		--color-bg-directory-hover: #2a4a7c;
+		--color-bg-download: #28a745;
+		--color-bg-download-hover: #218838;
+		
+		--color-text-primary: #e0e0e0;
+		--color-text-secondary: #a0a0a0;
+		--color-text-link: #4da3ff;
+		--color-text-link-hover: #80bdff;
+		--color-text-white: #ffffff;
+		
+		--color-border-primary: #444444;
+		--color-border-accent: #4da3ff;
+		
+		--color-shadow-light: rgba(0, 0, 0, 0.3);
+	}
+}
+
+body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	margin: 0;
+	padding: 0;
+	background-color: var(--color-bg-primary);
+	color: var(--color-text-primary);
+	line-height: 1.6;
+}
+
+.container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 20px;
+	background-color: var(--color-bg-container);
+	min-height: 100vh;
+	box-shadow: 0 0 10px var(--color-shadow-light);
+}
+
+h1 {
+	color: var(--color-text-primary);
+	border-bottom: 3px solid var(--color-border-accent);
+	padding-bottom: 10px;
+	margin-bottom: 20px;
+}
+
+.breadcrumb {
+	background-color: var(--color-bg-breadcrumb);
+	padding: 12px 15px;
+	border-radius: 5px;
+	margin-bottom: 20px;
+	font-size: 14px;
+}
+
+.breadcrumb a {
+	color: var(--color-text-link);
+	text-decoration: none;
+	transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
+	color: var(--color-text-link-hover);
+	text-decoration: underline;
+}
+
+.file-list {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.file-item {
+	display: flex;
+	align-items: center;
+	padding: 12px 15px;
+	border: 1px solid var(--color-border-primary);
+	border-radius: 5px;
+	background-color: var(--color-bg-file-item);
+	transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.file-item:hover {
+	background-color: var(--color-bg-file-item-hover);
+	box-shadow: 0 2px 5px var(--color-shadow-light);
+}
+
+.file-item.directory {
+	background-color: var(--color-bg-directory);
+}
+
+.file-item.directory:hover {
+	background-color: var(--color-bg-directory-hover);
+}
+
+.file-item a {
+	text-decoration: none;
+	color: inherit;
+	display: flex;
+	align-items: center;
+	flex: 1;
+}
+
+.file-item .icon {
+	font-size: 24px;
+	margin-right: 12px;
+	width: 30px;
+	text-align: center;
+}
+
+.file-item .name {
+	flex: 1;
+	font-weight: 500;
+	color: var(--color-text-primary);
+}
+
+.file-item .size {
+	margin-left: 15px;
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	min-width: 80px;
+	text-align: right;
+}
+
+.file-item .modified {
+	margin-left: 15px;
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	min-width: 150px;
+}
+
+.file-item .download-btn {
+	margin-left: 15px;
+	padding: 6px 12px;
+	background-color: var(--color-bg-download);
+	color: var(--color-text-white);
+	border-radius: 4px;
+	font-size: 12px;
+	text-decoration: none;
+	transition: background-color 0.2s;
+	white-space: nowrap;
+}
+
+.file-item .download-btn:hover {
+	background-color: var(--color-bg-download-hover);
+}
+
+.empty {
+	text-align: center;
+	padding: 40px;
+	color: var(--color-text-secondary);
+	font-style: italic;
+}
+
+@media (max-width: 768px) {
+	.file-item {
+		flex-wrap: wrap;
+	}
+
+	.file-item .modified {
+		display: none;
+	}
+
+	.file-item .size {
+		min-width: 60px;
+	}
+}
