@@ -2,8 +2,6 @@ package server
 
 import (
 	"image"
-	"image/gif"
-	"image/jpeg"
 	"image/png"
 	"net/http"
 	"os"
@@ -52,7 +50,7 @@ func (s *Server) previewHandler(c echo.Context) error {
 	}
 	defer file.Close()
 
-	img, format, err := image.Decode(file)
+	img, _, err := image.Decode(file)
 	if err != nil {
 		return c.String(http.StatusInternalServerError, "Error decoding image")
 	}
@@ -60,28 +58,12 @@ func (s *Server) previewHandler(c echo.Context) error {
 	// Generate thumbnail
 	thumbnail := createThumbnail(img, thumbnailSize)
 
-	// Set content type based on original format
-	contentType := "image/jpeg"
-	if format == "png" {
-		contentType = "image/png"
-	} else if format == "gif" {
-		contentType = "image/gif"
-	}
-
-	c.Response().Header().Set("Content-Type", contentType)
+	c.Response().Header().Set("Content-Type", "image/png")
 	// Cache for 1 year with immutable flag - browser will not revalidate
 	c.Response().Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	c.Response().WriteHeader(http.StatusOK)
 
-	// Encode and send thumbnail
-	switch format {
-	case "png":
-		return png.Encode(c.Response().Writer, thumbnail)
-	case "gif":
-		return gif.Encode(c.Response().Writer, thumbnail, nil)
-	default:
-		return jpeg.Encode(c.Response().Writer, thumbnail, &jpeg.Options{Quality: 85})
-	}
+	return png.Encode(c.Response().Writer, thumbnail)
 }
 
 func isImageExtension(ext string) bool {
