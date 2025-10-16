@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -234,11 +235,53 @@ func sniffAIFormat(path string) (string, error) {
 	}
 }
 
-// decodePostScript decodes PostScript/EPS files
-// Note: This requires Ghostscript support which is not currently available
-// Most modern AI files are PDF-compatible and will work without this
+// decodePostScript decodes PostScript/EPS files using Ghostscript via shell command
 func decodePostScript(path string) (image.Image, error) {
-	return nil, fmt.Errorf("postscript/EPS AI files are not supported - most modern AI files are PDF-compatible and should work")
+	// Create temporary output file for PNG
+	tmpFile, err := os.CreateTemp("", "gs-render-*.png")
+	if err != nil {
+		return nil, fmt.Errorf("failed to create temp file: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	tmpFile.Close()
+	defer os.Remove(tmpPath)
+
+	// Run Ghostscript command to render PostScript to PNG
+	cmd := exec.Command("gs",
+		"-dSAFER",                       // security
+		"-dBATCH",                       // exit after processing
+		"-dNOPAUSE",                     // don't pause between pages
+		"-dQUIET",                       // minimize output
+		"-sDEVICE=png16m",               // 24-bit RGB PNG
+		"-r144",                         // 144 DPI for quality
+		"-dFirstPage=1",                 // only first page
+		"-dLastPage=1",                  // only first page
+		fmt.Sprintf("-sOutputFile=%s", tmpPath),
+		path,
+	)
+
+	// Capture stderr for error reporting
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+
+	// Run the command
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("ghostscript command failed: %w (stderr: %s)", err, stderr.String())
+	}
+
+	// Read the generated PNG
+	imgFile, err := os.Open(tmpPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open rendered image: %w", err)
+	}
+	defer imgFile.Close()
+
+	img, err := png.Decode(imgFile)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode rendered PNG: %w", err)
+	}
+
+	return img, nil
 }
 
 func createThumbnail(img image.Image, maxSize int) image.Image {
