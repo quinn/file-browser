@@ -127,7 +127,7 @@ func FileItem(path string, entry os.DirEntry) g.Node {
 func IsImageFile(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
 	switch ext {
-	case ".jpg", ".jpeg", ".png", ".gif", ".webp":
+	case ".jpg", ".jpeg", ".png", ".gif", ".webp", ".psd", ".svg", ".pdf":
 		return true
 	default:
 		return false

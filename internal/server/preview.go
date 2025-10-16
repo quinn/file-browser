@@ -1,15 +1,23 @@
 package server
 
 import (
+	"bytes"
+	"context"
 	"image"
+	_ "image/gif"
+	_ "image/jpeg"
 	"image/png"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 
+	fitz "github.com/gen2brain/go-fitz"
+	resvg "github.com/kanrichan/resvg-go"
 	"github.com/labstack/echo/v4"
+	_ "github.com/oov/psd"
 	"golang.org/x/image/draw"
+	_ "golang.org/x/image/webp"
 )
 
 const thumbnailSize = 150
@@ -43,16 +51,27 @@ func (s *Server) previewHandler(c echo.Context) error {
 		return c.String(http.StatusBadRequest, "File is not an image")
 	}
 
-	// Open and decode image
-	file, err := os.Open(absPath)
-	if err != nil {
-		return c.String(http.StatusInternalServerError, "Error opening file")
+	// Decode image based on file type
+	var img image.Image
+	switch ext {
+	case ".psd":
+		img, err = decodePSD(absPath)
+	case ".svg":
+		img, err = decodeSVG(absPath)
+	case ".pdf":
+		img, err = decodePDF(absPath)
+	default:
+		// Standard image formats (jpg, png, gif, webp)
+		file, err := os.Open(absPath)
+		if err != nil {
+			return c.String(http.StatusInternalServerError, "Error opening file")
+		}
+		defer file.Close()
+		img, _, err = image.Decode(file)
 	}
-	defer file.Close()
 
-	img, _, err := image.Decode(file)
 	if err != nil {
-		return c.String(http.StatusInternalServerError, "Error decoding image")
+		return c.String(http.StatusInternalServerError, "Error decoding image: "+err.Error())
 	}
 
 	// Generate thumbnail
@@ -73,8 +92,86 @@ func isImageExtension(ext string) bool {
 		".png":  true,
 		".gif":  true,
 		".webp": true,
+		".psd":  true,
+		".svg":  true,
+		".pdf":  true,
 	}
 	return imageExtensions[ext]
+}
+
+// decodePSD decodes a PSD file and returns the flattened image
+// Uses the standard image.Decode since oov/psd registers as an image decoder
+func decodePSD(path string) (image.Image, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	// oov/psd registers itself with image package, so we can use standard Decode
+	img, _, err := image.Decode(file)
+	if err != nil {
+		return nil, err
+	}
+
+	return img, nil
+}
+
+// decodeSVG decodes an SVG file and returns a rasterized image
+func decodeSVG(path string) (image.Image, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+
+	// Initialize resvg context and renderer
+	ctx, err := resvg.NewContext(context.Background())
+	if err != nil {
+		return nil, err
+	}
+	defer ctx.Close()
+
+	renderer, err := ctx.NewRenderer()
+	if err != nil {
+		return nil, err
+	}
+	defer renderer.Close()
+
+	// Render SVG at higher resolution for better quality (returns PNG bytes)
+	const renderSize = 1024
+	pngBytes, err := renderer.RenderWithSize(data, renderSize, renderSize)
+	if err != nil {
+		return nil, err
+	}
+
+	// Decode PNG bytes into image.Image
+	img, err := png.Decode(bytes.NewReader(pngBytes))
+	if err != nil {
+		return nil, err
+	}
+
+	return img, nil
+}
+
+// decodePDF decodes the first page of a PDF file and returns it as an image
+func decodePDF(path string) (image.Image, error) {
+	doc, err := fitz.New(path)
+	if err != nil {
+		return nil, err
+	}
+	defer doc.Close()
+
+	if doc.NumPage() == 0 {
+		return nil, image.ErrFormat
+	}
+
+	// Render first page at 2x scale for better quality
+	img, err := doc.ImageDPI(0, 144)
+	if err != nil {
+		return nil, err
+	}
+
+	return img, nil
 }
 
 func createThumbnail(img image.Image, maxSize int) image.Image {
