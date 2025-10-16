@@ -3,10 +3,12 @@ package server
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
 	"image/png"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -61,6 +63,8 @@ func (s *Server) previewHandler(c echo.Context) error {
 		img, err = decodeSVG(absPath)
 	case ".pdf":
 		img, err = decodePDF(absPath)
+	case ".ai":
+		img, err = decodeAI(absPath)
 	default:
 		// Standard image formats (jpg, png, gif, webp)
 		file, err := os.Open(absPath)
@@ -97,6 +101,7 @@ func isImageExtension(ext string) bool {
 		".psd":  true,
 		".svg":  true,
 		".pdf":  true,
+		".ai":   true,
 	}
 	return imageExtensions[ext]
 }
@@ -174,6 +179,66 @@ func decodePDF(path string) (image.Image, error) {
 	}
 
 	return img, nil
+}
+
+// decodeAI decodes an Adobe Illustrator file
+// AI files can be PDF-compatible or PostScript-flavored
+func decodeAI(path string) (image.Image, error) {
+	// Sniff the file to determine format
+	kind, err := sniffAIFormat(path)
+	if err != nil {
+		return nil, err
+	}
+
+	// PDF-compatible AI files can use the PDF decoder
+	if kind == "pdf" {
+		return decodePDF(path)
+	}
+
+	// PostScript-flavored AI files need Ghostscript
+	if kind == "ps" {
+		return decodePostScript(path)
+	}
+
+	// Unknown format - try PDF first as fallback
+	img, err := decodePDF(path)
+	if err != nil {
+		// If PDF fails, try PostScript
+		return decodePostScript(path)
+	}
+	return img, nil
+}
+
+// sniffAIFormat detects if an AI file is PDF-compatible or PostScript
+func sniffAIFormat(path string) (string, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer file.Close()
+
+	// Read first 5 bytes to detect format
+	buf := make([]byte, 5)
+	if _, err := io.ReadFull(file, buf); err != nil {
+		return "", err
+	}
+
+	header := string(buf)
+	switch {
+	case strings.HasPrefix(header, "%PDF-"):
+		return "pdf", nil
+	case strings.HasPrefix(header, "%!PS-"):
+		return "ps", nil
+	default:
+		return "unknown", nil
+	}
+}
+
+// decodePostScript decodes PostScript/EPS files
+// Note: This requires Ghostscript support which is not currently available
+// Most modern AI files are PDF-compatible and will work without this
+func decodePostScript(path string) (image.Image, error) {
+	return nil, fmt.Errorf("postscript/EPS AI files are not supported - most modern AI files are PDF-compatible and should work")
 }
 
 func createThumbnail(img image.Image, maxSize int) image.Image {
