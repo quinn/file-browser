@@ -8,16 +8,16 @@
 	--color-bg-directory-hover: #cfe5ff;
 	--color-bg-download: #28a745;
 	--color-bg-download-hover: #218838;
-	
+
 	--color-text-primary: #333333;
 	--color-text-secondary: #6c757d;
 	--color-text-link: #007bff;
 	--color-text-link-hover: #0056b3;
 	--color-text-white: #ffffff;
-	
+
 	--color-border-primary: #dee2e6;
 	--color-border-accent: #007bff;
-	
+
 	--color-shadow-light: rgba(0, 0, 0, 0.1);
 }
 
@@ -32,16 +32,16 @@
 		--color-bg-directory-hover: #2a4a7c;
 		--color-bg-download: #28a745;
 		--color-bg-download-hover: #218838;
-		
+
 		--color-text-primary: #e0e0e0;
 		--color-text-secondary: #a0a0a0;
 		--color-text-link: #4da3ff;
 		--color-text-link-hover: #80bdff;
 		--color-text-white: #ffffff;
-		
+
 		--color-border-primary: #444444;
 		--color-border-accent: #4da3ff;
-		
+
 		--color-shadow-light: rgba(0, 0, 0, 0.3);
 	}
 }
@@ -189,8 +189,12 @@ h1 {
 	font-size: 12px;
 	line-height: 1.4;
 	display: block;
-	width: 100%;
 	margin-top: 4px;
+}
+
+.file-item .metadata.error {
+	color: #dc3545;
+	font-style: italic;
 }
 
 .empty {

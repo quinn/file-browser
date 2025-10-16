@@ -117,6 +117,12 @@ func FileItem(path string, entry os.DirEntry) g.Node {
 		// For now, extract metadata if the file exists
 		if exifData, err := metadata.ExtractExif(path); err == nil {
 			metadataNode = renderExifData(exifData)
+		} else {
+			// Display error message if EXIF extraction fails
+			metadataNode = Span(
+				Class("metadata error"),
+				g.Text("⚠️ EXIF error: "+err.Error()),
+			)
 		}
 	}
 
