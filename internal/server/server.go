@@ -27,6 +27,7 @@ func (s *Server) Start() error {
 	e.GET("/", s.browseHandler)
 	e.GET("/browse/*", s.browseHandler)
 	e.GET("/download/*", s.downloadHandler)
+	e.GET("/preview", s.previewHandler)
 
 	fmt.Printf("Starting file browser on http://localhost:%s\n", s.port)
 	fmt.Printf("Browsing: %s\n", s.rootPath)

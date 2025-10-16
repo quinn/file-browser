@@ -8,6 +8,7 @@ import (
 
 	g "github.com/maragudk/gomponents"
 	. "github.com/maragudk/gomponents/html"
+	"quinn.io/file-browser/internal/config"
 )
 
 // FileList renders a list of files and directories
@@ -91,11 +92,26 @@ func FileItem(path string, entry os.DirEntry) g.Node {
 		modTimeStr = "?"
 	}
 
-	icon := GetFileIcon(entry.Name())
+	isImage := IsImageFile(entry.Name())
+	var iconNode g.Node
+	
+	if isImage {
+		// Use image thumbnail for images
+		iconNode = Img(
+			Class("thumbnail"),
+			Src("/preview?path="+path+"&v="+config.PreviewVersion),
+			Alt(entry.Name()),
+			g.Attr("loading", "lazy"),
+		)
+	} else {
+		// Use emoji icon for non-images
+		icon := GetFileIcon(entry.Name())
+		iconNode = Span(Class("icon"), g.Text(icon))
+	}
 
 	return Div(
 		Class("file-item file"),
-		Span(Class("icon"), g.Text(icon)),
+		iconNode,
 		Span(Class("name"), g.Text(entry.Name())),
 		Span(Class("size"), g.Text(sizeStr)),
 		Span(Class("modified"), g.Text(modTimeStr)),
@@ -105,6 +121,17 @@ func FileItem(path string, entry os.DirEntry) g.Node {
 			g.Text("⬇️ Download"),
 		),
 	)
+}
+
+// IsImageFile checks if a file is an image based on its extension
+func IsImageFile(filename string) bool {
+	ext := strings.ToLower(filepath.Ext(filename))
+	switch ext {
+	case ".jpg", ".jpeg", ".png", ".gif", ".webp":
+		return true
+	default:
+		return false
+	}
 }
 
 // GetFileIcon returns an emoji icon based on file extension
