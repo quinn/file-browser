@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	fitz "github.com/gen2brain/go-fitz"
@@ -24,8 +25,6 @@ import (
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 )
-
-const thumbnailSize = 150
 
 func (s *Server) previewHandler(c echo.Context) error {
 	requestedPath := c.QueryParam("path")
@@ -84,6 +83,11 @@ func (s *Server) previewHandler(c echo.Context) error {
 	}
 
 	// Generate thumbnail
+	thumbnailSizeStr := c.QueryParam("s")
+	thumbnailSize, err := strconv.Atoi(thumbnailSizeStr)
+	if err != nil {
+		return err
+	}
 	thumbnail := createThumbnail(img, thumbnailSize)
 
 	c.Response().Header().Set("Content-Type", "image/png")

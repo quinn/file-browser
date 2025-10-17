@@ -100,7 +100,7 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		// Use image thumbnail for images
 		iconNode = Img(
 			Class("thumbnail"),
-			Src("/preview?path="+path+"&v="+config.PreviewVersion),
+			Src("/preview?s=300&path="+path+"&v="+config.PreviewVersion),
 			Alt(entry.Name()),
 			g.Attr("loading", "lazy"),
 		)

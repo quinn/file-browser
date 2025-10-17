@@ -26,10 +26,18 @@ func GetDirectoryEntries(absolutePath, relativePath string) ([]models.FileEntry,
 			Path:  itemPath,
 		}
 
-		// Extract EXIF data for supported image files
-		if !entry.IsDir() && isImageFile(entry.Name()) && isExifSupported(entry.Name()) {
-			if exifData, err := metadata.ExtractExif(absItemPath); err == nil {
-				fileEntry.ExifData = exifData
+		// Extract metadata for supported image files
+		if !entry.IsDir() && isImageFile(entry.Name()) {
+			if isCRWFile(entry.Name()) {
+				// Use libraw for CRW files
+				if crwData, err := metadata.ExtractCRW(absItemPath); err == nil {
+					fileEntry.ExifData = crwData
+				}
+			} else if isExifSupported(entry.Name()) {
+				// Use standard EXIF extraction for other formats
+				if exifData, err := metadata.ExtractExif(absItemPath); err == nil {
+					fileEntry.ExifData = exifData
+				}
 			}
 		}
 
@@ -50,12 +58,18 @@ func isImageFile(filename string) bool {
 	}
 }
 
-// isExifSupported checks if the file format supports EXIF metadata
+// isCRWFile checks if the file is a Canon RAW (CRW) file
+func isCRWFile(filename string) bool {
+	ext := strings.ToLower(filepath.Ext(filename))
+	return ext == ".crw"
+}
+
+// isExifSupported checks if the file format supports standard EXIF metadata
 func isExifSupported(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
-	// EXIF is in JPEG, TIFF-based formats, and RAW formats
+	// EXIF is in JPEG and TIFF-based formats (excluding CRW which needs libraw)
 	switch ext {
-	case ".jpg", ".jpeg", ".tif", ".tiff", ".crw":
+	case ".jpg", ".jpeg", ".tif", ".tiff":
 		return true
 	default:
 		return false
