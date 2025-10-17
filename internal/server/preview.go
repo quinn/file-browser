@@ -71,8 +71,8 @@ func (s *Server) previewHandler(c echo.Context) error {
 		img, err = decodeCRW(absPath)
 	default:
 		// Standard image formats (jpg, png, gif, webp)
-		file, err := os.Open(absPath)
-		if err != nil {
+		file, ferr := os.Open(absPath)
+		if ferr != nil {
 			return c.String(http.StatusInternalServerError, "Error opening file")
 		}
 		defer file.Close()
@@ -252,14 +252,14 @@ func decodePostScript(path string) (image.Image, error) {
 
 	// Run Ghostscript command to render PostScript to PNG
 	cmd := exec.Command("gs",
-		"-dSAFER",                       // security
-		"-dBATCH",                       // exit after processing
-		"-dNOPAUSE",                     // don't pause between pages
-		"-dQUIET",                       // minimize output
-		"-sDEVICE=png16m",               // 24-bit RGB PNG
-		"-r144",                         // 144 DPI for quality
-		"-dFirstPage=1",                 // only first page
-		"-dLastPage=1",                  // only first page
+		"-dSAFER",         // security
+		"-dBATCH",         // exit after processing
+		"-dNOPAUSE",       // don't pause between pages
+		"-dQUIET",         // minimize output
+		"-sDEVICE=png16m", // 24-bit RGB PNG
+		"-r144",           // 144 DPI for quality
+		"-dFirstPage=1",   // only first page
+		"-dLastPage=1",    // only first page
 		fmt.Sprintf("-sOutputFile=%s", tmpPath),
 		path,
 	)

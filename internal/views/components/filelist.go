@@ -9,7 +9,7 @@ import (
 	g "github.com/maragudk/gomponents"
 	. "github.com/maragudk/gomponents/html"
 	"quinn.io/file-browser/internal/config"
-	"quinn.io/file-browser/internal/metadata"
+	"quinn.io/file-browser/internal/repo/metadata"
 )
 
 // FileList renders a list of files and directories
@@ -97,7 +97,7 @@ func FileItem(path string, absolutePath string, entry os.DirEntry) g.Node {
 
 	isImage := IsImageFile(entry.Name())
 	var iconNode g.Node
-	
+
 	if isImage {
 		// Use image thumbnail for images
 		iconNode = Img(
