@@ -107,14 +107,14 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		)
 	} else {
 		// Use emoji icon for non-images
-		icon := GetFileIcon(entry.Name())
+		icon := FileIcon(entry.Name())
 		iconNode = Span(Class("icon"), g.Text(icon))
 	}
 
 	// Render EXIF metadata if available
 	var metadataNode g.Node
 	if fileEntry.ExifData != nil {
-		metadataNode = renderExifData(fileEntry.ExifData)
+		metadataNode = ExifData(fileEntry.ExifData)
 	}
 
 	nodes := []g.Node{
@@ -151,8 +151,8 @@ func IsImageFile(filename string) bool {
 	}
 }
 
-// renderExifData creates a node to display EXIF metadata
-func renderExifData(exif *metadata.ImageMetadata) g.Node {
+// ExifData creates a node to display EXIF metadata
+func ExifData(exif *metadata.ImageMetadata) g.Node {
 	var items []string
 
 	// Camera info
@@ -208,8 +208,8 @@ func renderExifData(exif *metadata.ImageMetadata) g.Node {
 	)
 }
 
-// GetFileIcon returns an emoji icon based on file extension
-func GetFileIcon(filename string) string {
+// FileIcon returns an emoji icon based on file extension
+func FileIcon(filename string) string {
 	ext := strings.ToLower(filepath.Ext(filename))
 	switch ext {
 	case ".txt", ".md", ".log":

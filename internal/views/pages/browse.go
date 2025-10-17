@@ -2,7 +2,7 @@ package pages
 
 import (
 	g "github.com/maragudk/gomponents"
-	. "github.com/maragudk/gomponents/html"
+	h "github.com/maragudk/gomponents/html"
 	"quinn.io/file-browser/internal/models"
 	"quinn.io/file-browser/internal/views/components"
 )
@@ -11,7 +11,7 @@ import (
 func Browse(currentPath string, entries []models.FileEntry) g.Node {
 	return components.Layout(
 		"File Browser - "+currentPath,
-		H1(g.Text("File Browser")),
+		h.H1(g.Text("File Browser")),
 		components.Breadcrumb(currentPath),
 		components.FileList(currentPath, entries),
 	)
