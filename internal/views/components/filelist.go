@@ -9,7 +9,6 @@ import (
 	. "github.com/maragudk/gomponents/html"
 	"quinn.io/file-browser/internal/config"
 	"quinn.io/file-browser/internal/models"
-	"quinn.io/file-browser/internal/repo/metadata"
 )
 
 // FileList renders a list of files and directories
@@ -152,7 +151,7 @@ func IsImageFile(filename string) bool {
 }
 
 // ExifData creates a node to display EXIF metadata
-func ExifData(exif *metadata.ImageMetadata) g.Node {
+func ExifData(exif *models.ImageMetadata) g.Node {
 	var items []string
 
 	// Camera info

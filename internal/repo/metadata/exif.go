@@ -2,30 +2,13 @@ package metadata
 
 import (
 	"os"
-	"time"
 
 	"github.com/rwcarlsen/goexif/exif"
+	"quinn.io/file-browser/internal/models"
 )
 
-// ImageMetadata contains extracted EXIF data from an image
-type ImageMetadata struct {
-	CameraMake     string
-	CameraModel    string
-	DateTaken      *time.Time
-	Width          int
-	Height         int
-	FocalLength    string
-	FNumber        string
-	ISO            string
-	ExposureTime   string
-	Flash          string
-	Orientation    string
-	Latitude       *float64
-	Longitude      *float64
-}
-
 // ExtractExif extracts EXIF metadata from an image file
-func ExtractExif(filepath string) (*ImageMetadata, error) {
+func ExtractExif(filepath string) (*models.ImageMetadata, error) {
 	file, err := os.Open(filepath)
 	if err != nil {
 		return nil, err
@@ -38,7 +21,7 @@ func ExtractExif(filepath string) (*ImageMetadata, error) {
 		return nil, err
 	}
 
-	meta := &ImageMetadata{}
+	meta := &models.ImageMetadata{}
 
 	// Camera make and model
 	if make, err := x.Get(exif.Make); err == nil {
@@ -171,13 +154,13 @@ func formatInt(val int) string {
 	if negative {
 		val = -val
 	}
-	
+
 	digits := []byte{}
 	for val > 0 {
 		digits = append([]byte{byte('0' + (val % 10))}, digits...)
 		val /= 10
 	}
-	
+
 	if negative {
 		return "-" + string(digits)
 	}

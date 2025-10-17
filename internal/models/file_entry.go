@@ -2,13 +2,11 @@ package models
 
 import (
 	"os"
-
-	"quinn.io/file-browser/internal/repo/metadata"
 )
 
 // FileEntry holds file information along with optional EXIF metadata
 type FileEntry struct {
 	Entry    os.DirEntry
 	Path     string // Relative path for URLs
-	ExifData *metadata.ImageMetadata
+	ExifData *ImageMetadata
 }
