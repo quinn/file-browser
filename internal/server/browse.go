@@ -14,11 +14,7 @@ func (s *Server) browseHandler(c echo.Context) error {
 	// Get validated paths from middleware
 	absPath := c.Get("absPath").(string)
 	requestedPath := c.Get("requestedPath").(string)
-
-	info, err := os.Stat(absPath)
-	if err != nil {
-		return fmt.Errorf("failed to stat path: %w", err)
-	}
+	info := c.Get("info").(os.FileInfo)
 
 	if !info.IsDir() {
 		return errors.New("not a directory")
