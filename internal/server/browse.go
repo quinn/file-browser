@@ -1,11 +1,9 @@
 package server
 
 import (
-	"bytes"
-	"net/http"
+	"errors"
+	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/labstack/echo/v4"
 	"quinn.io/file-browser/internal/repo"
@@ -13,36 +11,24 @@ import (
 )
 
 func (s *Server) browseHandler(c echo.Context) error {
-	requestedPath := strings.TrimPrefix(c.Request().URL.Path, "/browse")
-	if requestedPath == "" || requestedPath == "/" {
-		requestedPath = "/"
-	}
-
-	fullPath := filepath.Join(s.rootPath, requestedPath)
-
-	// Security check: ensure the path is within rootPath
-	absPath, err := filepath.Abs(fullPath)
-	if err != nil || !strings.HasPrefix(absPath, s.rootPath) {
-		return c.String(http.StatusForbidden, "Access denied")
-	}
+	// Get validated paths from middleware
+	absPath := c.Get("absPath").(string)
+	requestedPath := c.Get("requestedPath").(string)
 
 	info, err := os.Stat(absPath)
 	if err != nil {
-		return c.String(http.StatusNotFound, "Path not found")
+		return fmt.Errorf("failed to stat path: %w", err)
 	}
 
 	if !info.IsDir() {
-		return c.String(http.StatusBadRequest, "Not a directory")
+		return errors.New("not a directory")
 	}
 
 	// Get directory entries with EXIF data and queued actions from repo layer
 	fileEntries, err := repo.GetDirectoryEntries(absPath, requestedPath, s.db)
 	if err != nil {
-		return c.String(http.StatusInternalServerError, "Error reading directory")
+		return fmt.Errorf("failed to get directory entries: %w", err)
 	}
 
-	page := pages.Browse(requestedPath, fileEntries)
-	var buf bytes.Buffer
-	_ = page.Render(&buf)
-	return c.HTML(http.StatusOK, buf.String())
+	return pages.Browse(requestedPath, fileEntries).Render(c.Response().Writer)
 }

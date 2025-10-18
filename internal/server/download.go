@@ -1,31 +1,24 @@
 package server
 
 import (
-	"net/http"
+	"errors"
+	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/labstack/echo/v4"
 )
 
 func (s *Server) downloadHandler(c echo.Context) error {
-	requestedPath := strings.TrimPrefix(c.Request().URL.Path, "/download")
-	fullPath := filepath.Join(s.rootPath, requestedPath)
-
-	// Security check: ensure the path is within rootPath
-	absPath, err := filepath.Abs(fullPath)
-	if err != nil || !strings.HasPrefix(absPath, s.rootPath) {
-		return c.String(http.StatusForbidden, "Access denied")
-	}
+	// Get validated path from middleware
+	absPath := c.Get("absPath").(string)
 
 	info, err := os.Stat(absPath)
 	if err != nil {
-		return c.String(http.StatusNotFound, "File not found")
+		return fmt.Errorf("failed to stat file: %w", err)
 	}
 
 	if info.IsDir() {
-		return c.String(http.StatusBadRequest, "Cannot download directory")
+		return errors.New("cannot download directory")
 	}
 
 	return c.File(absPath)

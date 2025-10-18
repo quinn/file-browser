@@ -26,7 +26,7 @@ func Breadcrumb(currentPath string) g.Node {
 		if i == len(parts)-1 {
 			breadcrumbs = append(breadcrumbs, Strong(g.Text(part)))
 		} else {
-			breadcrumbs = append(breadcrumbs, A(Href("/browse"+accumulatedPath), g.Text(part)))
+			breadcrumbs = append(breadcrumbs, A(Href("/browse/"+accumulatedPath), g.Text(part)))
 		}
 	}
 

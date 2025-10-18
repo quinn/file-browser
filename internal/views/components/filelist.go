@@ -24,7 +24,7 @@ func FileList(currentPath string, entries []models.FileEntry) g.Node {
 		items = append(items, Div(
 			Class("file-item directory"),
 			A(
-				Href("/browse"+parentPath),
+				Href("/browse/"+parentPath),
 				Span(Class("icon"), g.Text("📁")),
 				Span(Class("name"), g.Text("..")),
 			),
@@ -75,7 +75,7 @@ func DirectoryItem(fileEntry models.FileEntry) g.Node {
 	return Div(
 		Class("file-item directory"),
 		A(
-			Href("/browse"+fileEntry.Path),
+			Href("/browse/"+fileEntry.Path),
 			Span(Class("icon"), g.Text("📁")),
 			Span(Class("name"), g.Text(fileEntry.Entry.Name())),
 		),
@@ -107,7 +107,7 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		// Use image thumbnail for images
 		iconNode = Img(
 			Class("thumbnail"),
-			Src("/preview?s=300&path="+path+"&v="+config.PreviewVersion),
+			Src("/preview/"+path+"?s=300&v="+config.PreviewVersion),
 			Alt(entry.Name()),
 			g.Attr("loading", "lazy"),
 		)
@@ -135,7 +135,7 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 	}
 
 	nodes = append(nodes, A(
-		Href("/download"+path),
+		Href("/download/"+path),
 		Class("download-btn"),
 		g.Text("⬇️ Download"),
 	))

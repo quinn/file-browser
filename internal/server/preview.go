@@ -27,26 +27,16 @@ import (
 )
 
 func (s *Server) previewHandler(c echo.Context) error {
-	requestedPath := c.QueryParam("path")
-	if requestedPath == "" {
-		return c.String(http.StatusBadRequest, "Missing path parameter")
-	}
-
-	fullPath := filepath.Join(s.rootPath, requestedPath)
-
-	// Security check: ensure the path is within rootPath
-	absPath, err := filepath.Abs(fullPath)
-	if err != nil || !strings.HasPrefix(absPath, s.rootPath) {
-		return c.String(http.StatusForbidden, "Access denied")
-	}
+	// Get validated path from middleware
+	absPath := c.Get("absPath").(string)
 
 	info, err := os.Stat(absPath)
 	if err != nil {
-		return c.String(http.StatusNotFound, "File not found")
+		return fmt.Errorf("failed to stat file: %w", err)
 	}
 
 	if info.IsDir() {
-		return c.String(http.StatusBadRequest, "Cannot preview directory")
+		return fmt.Errorf("cannot preview directory")
 	}
 
 	// Check if file is an image
