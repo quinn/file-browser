@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/labstack/echo/v4"
 	"quinn.io/file-browser/internal/repo"
@@ -20,11 +21,19 @@ func (s *Server) browseHandler(c echo.Context) error {
 		return errors.New("not a directory")
 	}
 
+	// Parse page number
+	page := 1
+	if pageParam := c.QueryParam("page"); pageParam != "" {
+		if p, err := strconv.Atoi(pageParam); err == nil && p > 0 {
+			page = p
+		}
+	}
+
 	// Get directory entries with EXIF data and queued actions from repo layer
-	fileEntries, err := repo.GetDirectoryEntries(absPath, requestedPath, s.db)
+	filePage, err := repo.GetDirectoryEntries(absPath, requestedPath, s.db, page, 50)
 	if err != nil {
 		return fmt.Errorf("failed to get directory entries: %w", err)
 	}
 
-	return pages.Browse(requestedPath, fileEntries).Render(c.Response().Writer)
+	return pages.Browse(requestedPath, filePage).Render(c.Response().Writer)
 }

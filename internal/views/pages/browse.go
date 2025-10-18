@@ -8,7 +8,16 @@ import (
 )
 
 // Browse renders the file browser page
-func Browse(currentPath string, entries []models.FileEntry) g.Node {
+func Browse(currentPath string, filePage *models.FilePage) g.Node {
+	// Set view-specific pagination fields
+	basePath := "/browse"
+	if currentPath != "" {
+		basePath = "/browse/" + currentPath
+	} else {
+		basePath = "/"
+	}
+	filePage.PaginationInfo.BasePath = basePath
+
 	return components.Layout(
 		"File Browser - "+currentPath,
 		h.Div(
@@ -21,6 +30,7 @@ func Browse(currentPath string, entries []models.FileEntry) g.Node {
 			),
 		),
 		components.Breadcrumb(currentPath),
-		components.FileList(currentPath, entries),
+		components.FileList(currentPath, filePage.Entries),
+		components.Pagination(&filePage.PaginationInfo),
 	)
 }

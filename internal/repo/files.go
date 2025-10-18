@@ -12,9 +12,16 @@ import (
 )
 
 // GetDirectoryEntries reads a directory and prepares FileEntry structs with EXIF data
-func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB) ([]models.FileEntry, error) {
+func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, perPage int) (*models.FilePage, error) {
 	if strings.HasPrefix(relativePath, "/") {
 		return nil, fmt.Errorf("relative path must not start with /")
+	}
+	
+	if page < 1 {
+		page = 1
+	}
+	if perPage < 1 {
+		perPage = 50 // Default items per page
 	}
 
 	entries, err := os.ReadDir(absolutePath)
@@ -22,8 +29,44 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB) ([]models
 		return nil, err
 	}
 
-	fileEntries := make([]models.FileEntry, 0, len(entries))
-	for _, entry := range entries {
+	// Sort entries: directories first (alphabetically), then files (alphabetically)
+	sortedEntries := make([]os.DirEntry, len(entries))
+	copy(sortedEntries, entries)
+	
+	// Separate directories and files
+	var dirs, files []os.DirEntry
+	for _, entry := range sortedEntries {
+		if entry.IsDir() {
+			dirs = append(dirs, entry)
+		} else {
+			files = append(files, entry)
+		}
+	}
+	
+	// Combine: dirs first, then files (both already alphabetically sorted from ReadDir)
+	sortedEntries = append(dirs, files...)
+
+	// Calculate pagination
+	totalCount := int64(len(sortedEntries))
+	totalPages := int((totalCount + int64(perPage) - 1) / int64(perPage))
+	
+	// Calculate start and end indices for pagination
+	start := (page - 1) * perPage
+	end := start + perPage
+	
+	if start > len(sortedEntries) {
+		start = len(sortedEntries)
+	}
+	if end > len(sortedEntries) {
+		end = len(sortedEntries)
+	}
+	
+	// Get only the entries for this page
+	pageEntries := sortedEntries[start:end]
+	
+	// Now process metadata only for the entries we're displaying
+	fileEntries := make([]models.FileEntry, 0, len(pageEntries))
+	for _, entry := range pageEntries {
 		itemPath := filepath.Join(relativePath, entry.Name())
 		absItemPath := filepath.Join(absolutePath, entry.Name())
 
@@ -56,7 +99,16 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB) ([]models
 		fileEntries = append(fileEntries, fileEntry)
 	}
 
-	return fileEntries, nil
+	return &models.FilePage{
+		Entries: fileEntries,
+		PaginationInfo: models.PaginationInfo{
+			CurrentPage:  page,
+			TotalPages:   totalPages,
+			TotalCount:   totalCount,
+			ItemsPerPage: perPage,
+			ItemsShown:   len(fileEntries),
+		},
+	}, nil
 }
 
 // isImageFile checks if a file is an image based on its extension
