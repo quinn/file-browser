@@ -16,14 +16,14 @@ func Pagination(info *models.PaginationInfo) g.Node {
 		return g.Group(nil)
 	}
 
-	var paginationNodes []g.Node
+	var nodes []g.Node
 
 	// Info text
 	start := (info.CurrentPage-1)*info.ItemsPerPage + 1
 	end := start + info.ItemsShown - 1
 	infoText := fmt.Sprintf("Showing %d-%d of %d items", start, end, info.TotalCount)
 
-	paginationNodes = append(paginationNodes, Div(
+	nodes = append(nodes, Div(
 		Class("pagination-info"),
 		g.Text(infoText),
 	))
@@ -93,14 +93,14 @@ func Pagination(info *models.PaginationInfo) g.Node {
 		))
 	}
 
-	paginationNodes = append(paginationNodes, Div(
+	nodes = append(nodes, Div(
 		Class("pagination-controls"),
 		g.Group(pageButtons),
 	))
 
 	return Div(
 		Class("pagination"),
-		g.Group(paginationNodes),
+		g.Group(nodes),
 	)
 }
 

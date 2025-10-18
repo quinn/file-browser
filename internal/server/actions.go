@@ -36,7 +36,7 @@ func (s *Server) enqueueActionHandler(c echo.Context) error {
 	triggerToast(c, fmt.Sprintf(`Action "%s" queued for %s`, action, name), "success")
 
 	// Return HTML for the status badge to replace the dropdown
-	return components.ActionStatusBadge(queuedAction).Render(c.Response().Writer)
+	return components.ActionStatusBadge(queuedAction.Status).Render(c.Response().Writer)
 }
 
 // actionsPageHandler renders the actions page with pagination

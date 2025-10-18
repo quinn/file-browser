@@ -9,14 +9,14 @@ import (
 )
 
 // ActionStatusBadge renders a status badge for a queued action
-func ActionStatusBadge(action *models.QueuedAction) g.Node {
-	statusClass := fmt.Sprintf("status-%s", action.Status)
-	
+func ActionStatusBadge(actionStatus models.ActionStatus) g.Node {
+	statusClass := fmt.Sprintf("status-%s", actionStatus)
+
 	return Div(
 		Class("action-select"),
 		Span(
 			Class("status-badge "+statusClass),
-			g.Text(string(action.Status)),
+			g.Text(string(actionStatus)),
 		),
 	)
 }

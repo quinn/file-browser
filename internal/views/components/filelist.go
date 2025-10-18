@@ -68,7 +68,7 @@ func FileList(currentPath string, entries []models.FileEntry) g.Node {
 func DirectoryItem(fileEntry models.FileEntry) g.Node {
 	var actionNode g.Node
 	if fileEntry.Action != nil {
-		actionNode = ActionStatusBadge(fileEntry.Action)
+		actionNode = ActionStatusBadge(fileEntry.Action.Status)
 	} else {
 		actionNode = ActionSelect(fileEntry.Path, fileEntry.Entry.Name(), true)
 	}
@@ -141,7 +141,7 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 	))
 
 	if fileEntry.Action != nil {
-		nodes = append(nodes, ActionStatusBadge(fileEntry.Action))
+		nodes = append(nodes, ActionStatusBadge(fileEntry.Action.Status))
 	} else {
 		nodes = append(nodes, ActionSelect(path, entry.Name(), false))
 	}
