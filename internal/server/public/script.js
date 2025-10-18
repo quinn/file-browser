@@ -1,7 +1,3 @@
-package components
-
-// ActionScript contains JavaScript for handling action selection
-const ActionScript = `
 function handleActionSelect(selectElement) {
 	const action = selectElement.value;
 	if (!action) return;
@@ -62,4 +58,3 @@ function showNotification(message, type) {
 		setTimeout(() => notification.remove(), 300);
 	}, 3000);
 }
-`
