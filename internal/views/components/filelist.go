@@ -66,6 +66,12 @@ func FileList(currentPath string, entries []models.FileEntry) g.Node {
 
 // DirectoryItem renders a single directory item
 func DirectoryItem(fileEntry models.FileEntry) g.Node {
+	var actionNode g.Node
+	if fileEntry.Action != nil {
+		actionNode = ActionStatusBadge(fileEntry.Action)
+	} else {
+		actionNode = ActionSelect(fileEntry.Path, fileEntry.Entry.Name(), true)
+	}
 	return Div(
 		Class("file-item directory"),
 		A(
@@ -73,7 +79,7 @@ func DirectoryItem(fileEntry models.FileEntry) g.Node {
 			Span(Class("icon"), g.Text("📁")),
 			Span(Class("name"), g.Text(fileEntry.Entry.Name())),
 		),
-		ActionSelect(fileEntry.Path, fileEntry.Entry.Name(), true),
+		actionNode,
 	)
 }
 
@@ -134,7 +140,11 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		g.Text("⬇️ Download"),
 	))
 
-	nodes = append(nodes, ActionSelect(path, entry.Name(), false))
+	if fileEntry.Action != nil {
+		nodes = append(nodes, ActionStatusBadge(fileEntry.Action))
+	} else {
+		nodes = append(nodes, ActionSelect(path, entry.Name(), false))
+	}
 
 	return Div(
 		Class("file-item file"),
@@ -156,8 +166,8 @@ func ActionSelect(path, name string, isDir bool) g.Node {
 				Name("action"),
 				g.Attr("hx-post", "/api/actions/enqueue"),
 				g.Attr("hx-trigger", "change"),
-				g.Attr("hx-swap", "none"),
-				g.Attr("hx-on::after-request", "this.value = ''"),
+				g.Attr("hx-swap", "outerHTML"),
+				g.Attr("hx-target", "closest .action-select"),
 				Option(
 					Value(""),
 					g.Attr("selected", ""),

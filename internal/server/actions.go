@@ -9,6 +9,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"quinn.io/file-browser/internal/models"
+	"quinn.io/file-browser/internal/views/components"
 	"quinn.io/file-browser/internal/views/pages"
 )
 
@@ -42,9 +43,7 @@ func (s *Server) enqueueActionHandler(c echo.Context) error {
 	// Validate required fields
 	if path == "" || name == "" || action == "" {
 		triggerToast(c, "Missing required fields", "error")
-		return c.JSON(http.StatusBadRequest, map[string]string{
-			"error": "Missing required fields",
-		})
+		return fmt.Errorf("missing required fields")
 	}
 
 	// Parse is_dir as boolean
@@ -54,14 +53,19 @@ func (s *Server) enqueueActionHandler(c echo.Context) error {
 	queuedAction, err := s.db.EnqueueAction(path, name, isDir, action)
 	if err != nil {
 		triggerToast(c, "Failed to enqueue action", "error")
-		return c.JSON(http.StatusInternalServerError, map[string]string{
-			"error": "Failed to enqueue action",
-		})
+		return fmt.Errorf("failed to enqueue action: %w", err)
 	}
 
 	// Trigger success toast
 	triggerToast(c, fmt.Sprintf(`Action "%s" queued for %s`, action, name), "success")
-	return c.JSON(http.StatusCreated, queuedAction)
+
+	// Return HTML for the status badge to replace the dropdown
+	statusBadge := components.ActionStatusBadge(queuedAction)
+	var buf bytes.Buffer
+	if err := statusBadge.Render(&buf); err != nil {
+		return fmt.Errorf("failed to render status badge: %w", err)
+	}
+	return c.HTML(http.StatusOK, buf.String())
 }
 
 // actionsPageHandler renders the actions page with pagination

@@ -1,6 +1,7 @@
 package repo
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,8 +10,13 @@ import (
 	"quinn.io/file-browser/internal/repo/metadata"
 )
 
+// ActionGetter is an interface for getting queued actions by path
+type ActionGetter interface {
+	GetActionForPath(path string) (*models.QueuedAction, error)
+}
+
 // GetDirectoryEntries reads a directory and prepares FileEntry structs with EXIF data
-func GetDirectoryEntries(absolutePath, relativePath string) ([]models.FileEntry, error) {
+func GetDirectoryEntries(absolutePath, relativePath string, actionGetter ActionGetter) ([]models.FileEntry, error) {
 	entries, err := os.ReadDir(absolutePath)
 	if err != nil {
 		return nil, err
@@ -39,6 +45,15 @@ func GetDirectoryEntries(absolutePath, relativePath string) ([]models.FileEntry,
 					fileEntry.ExifData = exifData
 				}
 			}
+		}
+
+		// Populate action for this entry (if any)
+		if actionGetter != nil {
+			action, err := actionGetter.GetActionForPath(itemPath)
+			if err != nil {
+				return nil, fmt.Errorf("failed to get action for %s: %w", itemPath, err)
+			}
+			fileEntry.Action = action
 		}
 
 		fileEntries = append(fileEntries, fileEntry)

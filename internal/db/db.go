@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 
@@ -93,6 +94,42 @@ func (db *DB) GetAllActions(status models.ActionStatus) ([]models.QueuedAction, 
 	}
 
 	return actions, nil
+}
+
+// GetActionForPath retrieves the most recent non-completed action for a path or its parent folder
+// Returns nil if no action is found (not an error - this is expected for most files)
+func (db *DB) GetActionForPath(path string) (*models.QueuedAction, error) {
+	var action models.QueuedAction
+	
+	// Check for actions on this exact path first, then parent paths
+	// Exclude completed actions
+	err := db.Where("path = ? AND status != ?", path, models.ActionStatusCompleted).
+		Order("created_at DESC").
+		First(&action).Error
+	
+	if err == nil {
+		return &action, nil
+	}
+	
+	// If not found, check parent folders
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		// Check if any parent folder has an action (folder actions apply to descendants)
+		err = db.Where("is_dir = ? AND status != ? AND ? LIKE path || '%'", true, models.ActionStatusCompleted, path).
+			Order("created_at DESC").
+			First(&action).Error
+		
+		if err == nil {
+			return &action, nil
+		}
+		
+		// No action found - this is expected, not an error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+	}
+	
+	// Actual error occurred
+	return nil, fmt.Errorf("failed to query action for path %s: %w", path, err)
 }
 
 // GetActionsPaginated retrieves actions with pagination

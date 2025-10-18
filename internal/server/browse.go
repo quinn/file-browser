@@ -35,8 +35,8 @@ func (s *Server) browseHandler(c echo.Context) error {
 		return c.String(http.StatusBadRequest, "Not a directory")
 	}
 
-	// Get directory entries with EXIF data from repo layer
-	fileEntries, err := repo.GetDirectoryEntries(absPath, requestedPath)
+	// Get directory entries with EXIF data and queued actions from repo layer
+	fileEntries, err := repo.GetDirectoryEntries(absPath, requestedPath, s.db)
 	if err != nil {
 		return c.String(http.StatusInternalServerError, "Error reading directory")
 	}
