@@ -11,7 +11,15 @@ import (
 func Browse(currentPath string, entries []models.FileEntry) g.Node {
 	return components.Layout(
 		"File Browser - "+currentPath,
-		h.H1(g.Text("File Browser")),
+		h.Div(
+			h.Class("page-header"),
+			h.H1(g.Text("File Browser")),
+			h.A(
+				h.Href("/actions"),
+				h.Class("actions-link"),
+				g.Text("📋 View Queued Actions"),
+			),
+		),
 		components.Breadcrumb(currentPath),
 		components.FileList(currentPath, entries),
 	)

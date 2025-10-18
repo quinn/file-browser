@@ -73,6 +73,7 @@ func DirectoryItem(fileEntry models.FileEntry) g.Node {
 			Span(Class("icon"), g.Text("📁")),
 			Span(Class("name"), g.Text(fileEntry.Entry.Name())),
 		),
+		ActionSelect(fileEntry.Path, fileEntry.Entry.Name(), true),
 	)
 }
 
@@ -133,9 +134,35 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		g.Text("⬇️ Download"),
 	))
 
+	nodes = append(nodes, ActionSelect(path, entry.Name(), false))
+
 	return Div(
 		Class("file-item file"),
 		g.Group(nodes),
+	)
+}
+
+// ActionSelect renders a dropdown to select actions for a file or folder
+func ActionSelect(path, name string, isDir bool) g.Node {
+	return Div(
+		Class("action-select"),
+		Select(
+			Class("action-dropdown"),
+			g.Attr("data-path", path),
+			g.Attr("data-name", name),
+			g.Attr("data-is-dir", fmt.Sprintf("%t", isDir)),
+			g.Attr("onchange", "handleActionSelect(this)"),
+			Option(
+				Value(""),
+				g.Attr("selected", ""),
+				g.Text("Choose action..."),
+			),
+			Option(Value("copy"), g.Text("Copy")),
+			Option(Value("move"), g.Text("Move")),
+			Option(Value("delete"), g.Text("Delete")),
+			Option(Value("archive"), g.Text("Archive")),
+			Option(Value("rename"), g.Text("Rename")),
+		),
 	)
 }
 

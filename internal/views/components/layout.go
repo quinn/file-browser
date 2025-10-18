@@ -21,6 +21,7 @@ func Layout(title string, content ...g.Node) g.Node {
 					Class("container"),
 					g.Group(content),
 				),
+				Script(g.Raw(ActionScript)),
 			),
 		),
 	)

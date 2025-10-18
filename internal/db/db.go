@@ -1,0 +1,139 @@
+package db
+
+import (
+	"fmt"
+	"path/filepath"
+
+	"gorm.io/driver/sqlite"
+	"gorm.io/gorm"
+	"quinn.io/file-browser/internal/models"
+)
+
+// DB wraps the GORM database connection
+type DB struct {
+	*gorm.DB
+}
+
+// New creates and initializes a new database connection
+func New(dataDir string) (*DB, error) {
+	dbPath := filepath.Join(dataDir, "file-browser.db")
+
+	gormDB, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
+	if err != nil {
+		return nil, fmt.Errorf("failed to connect to database: %w", err)
+	}
+
+	// Auto-migrate the schema
+	if err := gormDB.AutoMigrate(&models.QueuedAction{}); err != nil {
+		return nil, fmt.Errorf("failed to migrate database: %w", err)
+	}
+
+	return &DB{DB: gormDB}, nil
+}
+
+// EnqueueAction adds a new action to the queue
+func (db *DB) EnqueueAction(path, name string, isDir bool, action string) (*models.QueuedAction, error) {
+	queuedAction := &models.QueuedAction{
+		Path:   path,
+		Name:   name,
+		IsDir:  isDir,
+		Action: action,
+		Status: models.ActionStatusPending,
+	}
+
+	if err := db.Create(queuedAction).Error; err != nil {
+		return nil, fmt.Errorf("failed to enqueue action: %w", err)
+	}
+
+	return queuedAction, nil
+}
+
+// GetPendingActions retrieves all pending actions
+func (db *DB) GetPendingActions() ([]models.QueuedAction, error) {
+	var actions []models.QueuedAction
+	err := db.Where("status = ?", models.ActionStatusPending).
+		Order("created_at ASC").
+		Find(&actions).Error
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to get pending actions: %w", err)
+	}
+
+	return actions, nil
+}
+
+// UpdateActionStatus updates the status of a queued action
+func (db *DB) UpdateActionStatus(id uint, status models.ActionStatus, errorMsg string) error {
+	updates := map[string]interface{}{
+		"status": status,
+	}
+
+	if errorMsg != "" {
+		updates["error"] = errorMsg
+	}
+
+	if err := db.Model(&models.QueuedAction{}).Where("id = ?", id).Updates(updates).Error; err != nil {
+		return fmt.Errorf("failed to update action status: %w", err)
+	}
+
+	return nil
+}
+
+// GetAllActions retrieves all actions with optional status filter
+func (db *DB) GetAllActions(status models.ActionStatus) ([]models.QueuedAction, error) {
+	var actions []models.QueuedAction
+	query := db.Order("created_at DESC")
+
+	if status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	if err := query.Find(&actions).Error; err != nil {
+		return nil, fmt.Errorf("failed to get actions: %w", err)
+	}
+
+	return actions, nil
+}
+
+// GetActionsPaginated retrieves actions with pagination
+func (db *DB) GetActionsPaginated(page, perPage int, status models.ActionStatus) (*models.ActionPage, error) {
+	if page < 1 {
+		page = 1
+	}
+	if perPage < 1 {
+		perPage = 20
+	}
+
+	var actions []models.QueuedAction
+	var totalCount int64
+
+	query := db.Model(&models.QueuedAction{})
+	if status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	// Get total count
+	if err := query.Count(&totalCount).Error; err != nil {
+		return nil, fmt.Errorf("failed to count actions: %w", err)
+	}
+
+	// Calculate pagination
+	totalPages := int((totalCount + int64(perPage) - 1) / int64(perPage))
+	offset := (page - 1) * perPage
+
+	// Get paginated results
+	if err := query.Order("created_at DESC").Limit(perPage).Offset(offset).Find(&actions).Error; err != nil {
+		return nil, fmt.Errorf("failed to get actions: %w", err)
+	}
+
+	return &models.ActionPage{
+		Actions: actions,
+		PaginationInfo: models.PaginationInfo{
+			CurrentPage:  page,
+			TotalPages:   totalPages,
+			TotalCount:   totalCount,
+			ItemsPerPage: perPage,
+			ItemsShown:   len(actions),
+		},
+	}, nil
+}

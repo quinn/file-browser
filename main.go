@@ -36,7 +36,12 @@ func main() {
 		port = "8080"
 	}
 
-	srv := server.New(rootPath, port)
+	srv, err := server.New(rootPath, port)
+	if err != nil {
+		fmt.Printf("Error creating server: %v\n", err)
+		os.Exit(1)
+	}
+	
 	if err := srv.Start(); err != nil {
 		fmt.Printf("Error starting server: %v\n", err)
 		os.Exit(1)
