@@ -2,6 +2,8 @@ package server
 
 import (
 	"bytes"
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -10,37 +12,56 @@ import (
 	"quinn.io/file-browser/internal/views/pages"
 )
 
-// EnqueueActionRequest represents the request to enqueue an action
-type EnqueueActionRequest struct {
-	Path   string `json:"path" binding:"required"`
-	Name   string `json:"name" binding:"required"`
-	IsDir  bool   `json:"is_dir"`
-	Action string `json:"action" binding:"required"`
+// ToastData represents a toast notification
+type ToastData struct {
+	Message string `json:"message"`
+	Type    string `json:"type"`
+}
+
+// triggerToast sends an HTMX trigger header to show a toast notification
+func triggerToast(c echo.Context, message, toastType string) {
+	eventData := map[string]interface{}{
+		"showToast": ToastData{
+			Message: message,
+			Type:    toastType,
+		},
+	}
+	if jsonData, err := json.Marshal(eventData); err == nil {
+		c.Response().Header().Set("HX-Trigger", string(jsonData))
+	}
 }
 
 // enqueueActionHandler handles requests to enqueue an action
 func (s *Server) enqueueActionHandler(c echo.Context) error {
-	var req EnqueueActionRequest
-	if err := c.Bind(&req); err != nil {
+	// Parse form data
+	path := c.FormValue("path")
+	name := c.FormValue("name")
+	action := c.FormValue("action")
+	isDirStr := c.FormValue("is_dir")
+
+	// Validate required fields
+	if path == "" || name == "" || action == "" {
+		triggerToast(c, "Missing required fields", "error")
 		return c.JSON(http.StatusBadRequest, map[string]string{
-			"error": "Invalid request body",
+			"error": "Missing required fields",
 		})
 	}
 
-	if req.Action == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{
-			"error": "Action is required",
-		})
-	}
+	// Parse is_dir as boolean
+	isDir := isDirStr == "true"
 
-	action, err := s.db.EnqueueAction(req.Path, req.Name, req.IsDir, req.Action)
+	// Enqueue the action
+	queuedAction, err := s.db.EnqueueAction(path, name, isDir, action)
 	if err != nil {
+		triggerToast(c, "Failed to enqueue action", "error")
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"error": "Failed to enqueue action",
 		})
 	}
 
-	return c.JSON(http.StatusCreated, action)
+	// Trigger success toast
+	triggerToast(c, fmt.Sprintf(`Action "%s" queued for %s`, action, name), "success")
+	return c.JSON(http.StatusCreated, queuedAction)
 }
 
 // actionsPageHandler renders the actions page with pagination

@@ -146,22 +146,29 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 func ActionSelect(path, name string, isDir bool) g.Node {
 	return Div(
 		Class("action-select"),
-		Select(
-			Class("action-dropdown"),
-			g.Attr("data-path", path),
-			g.Attr("data-name", name),
-			g.Attr("data-is-dir", fmt.Sprintf("%t", isDir)),
-			g.Attr("onchange", "handleActionSelect(this)"),
-			Option(
-				Value(""),
-				g.Attr("selected", ""),
-				g.Text("Choose action..."),
+		Form(
+			g.Attr("style", "display: inline;"),
+			Input(Type("hidden"), Name("path"), Value(path)),
+			Input(Type("hidden"), Name("name"), Value(name)),
+			Input(Type("hidden"), Name("is_dir"), Value(fmt.Sprintf("%t", isDir))),
+			Select(
+				Class("action-dropdown"),
+				Name("action"),
+				g.Attr("hx-post", "/api/actions/enqueue"),
+				g.Attr("hx-trigger", "change"),
+				g.Attr("hx-swap", "none"),
+				g.Attr("hx-on::after-request", "this.value = ''"),
+				Option(
+					Value(""),
+					g.Attr("selected", ""),
+					g.Text("Choose action..."),
+				),
+				Option(Value("copy"), g.Text("Copy")),
+				Option(Value("move"), g.Text("Move")),
+				Option(Value("delete"), g.Text("Delete")),
+				Option(Value("archive"), g.Text("Archive")),
+				Option(Value("rename"), g.Text("Rename")),
 			),
-			Option(Value("copy"), g.Text("Copy")),
-			Option(Value("move"), g.Text("Move")),
-			Option(Value("delete"), g.Text("Delete")),
-			Option(Value("archive"), g.Text("Archive")),
-			Option(Value("rename"), g.Text("Rename")),
 		),
 	)
 }
