@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"quinn.io/file-browser/internal/config"
 	"quinn.io/file-browser/internal/models"
 	"quinn.io/file-browser/internal/repo/db"
 	"quinn.io/file-browser/internal/repo/metadata"
@@ -46,6 +47,10 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 	// Combine: dirs first, then files (both already alphabetically sorted from ReadDir)
 	sortedEntries = append(dirs, files...)
 
+	// Apply file stacking logic
+	stackConfig := config.DefaultFileStackConfig()
+	sortedEntries, stackMap := applyFileStacking(sortedEntries, stackConfig)
+
 	// Calculate pagination
 	totalCount := int64(len(sortedEntries))
 	totalPages := int((totalCount + int64(perPage) - 1) / int64(perPage))
@@ -73,6 +78,17 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 		fileEntry := models.FileEntry{
 			Entry: entry,
 			Path:  itemPath,
+		}
+
+		// Add stacked files to this entry if any
+		if stackedFiles, exists := stackMap[entry.Name()]; exists {
+			for _, stackedFile := range stackedFiles {
+				stackedPath := filepath.Join(relativePath, stackedFile.Name())
+				fileEntry.StackedFiles = append(fileEntry.StackedFiles, models.StackedFile{
+					Name: stackedFile.Name(),
+					Path: stackedPath,
+				})
+			}
 		}
 
 		// Extract metadata for supported files
@@ -135,4 +151,71 @@ func isExifSupported(filename string) bool {
 	default:
 		return false
 	}
+}
+
+// applyFileStacking groups files based on stacking configuration
+// Returns filtered entries (without stacked files) and a map of base filename -> stacked files
+func applyFileStacking(entries []os.DirEntry, config *config.FileStackConfig) ([]os.DirEntry, map[string][]os.DirEntry) {
+	// Map to track which files should be stacked with which base files
+	// Key: base filename (without extension), Value: list of stackable files
+	potentialStacks := make(map[string][]os.DirEntry)
+	
+	// Map to track base files by their name without extension
+	baseFiles := make(map[string]os.DirEntry)
+	
+	// Set to track files that should be hidden (stacked)
+	filesToHide := make(map[string]bool)
+	
+	// First pass: identify stackable files and their potential base files
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		
+		if config.ShouldStack(entry.Name()) {
+			// This file should be stacked, find its base name
+			baseName := getBaseNameWithoutExt(entry.Name())
+			potentialStacks[baseName] = append(potentialStacks[baseName], entry)
+			filesToHide[entry.Name()] = true
+		} else {
+			// Track as a potential base file
+			baseName := getBaseNameWithoutExt(entry.Name())
+			baseFiles[baseName] = entry
+		}
+	}
+	
+	// Create the result map: actual filename -> stacked files
+	stackMap := make(map[string][]os.DirEntry)
+	
+	// Match stackable files with their base files
+	for baseName, stackableFiles := range potentialStacks {
+		if baseFile, exists := baseFiles[baseName]; exists {
+			// Found a matching base file
+			stackMap[baseFile.Name()] = stackableFiles
+		} else {
+			// No base file found, don't hide these files
+			for _, file := range stackableFiles {
+				delete(filesToHide, file.Name())
+			}
+		}
+	}
+	
+	// Filter out stacked files from the main list
+	filteredEntries := make([]os.DirEntry, 0, len(entries))
+	for _, entry := range entries {
+		if !filesToHide[entry.Name()] {
+			filteredEntries = append(filteredEntries, entry)
+		}
+	}
+	
+	return filteredEntries, stackMap
+}
+
+// getBaseNameWithoutExt returns the filename without its extension
+func getBaseNameWithoutExt(filename string) string {
+	ext := filepath.Ext(filename)
+	if ext != "" {
+		return filename[:len(filename)-len(ext)]
+	}
+	return filename
 }
