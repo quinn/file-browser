@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	fitz "github.com/gen2brain/go-fitz"
 	raw "github.com/inokone/golibraw"
@@ -55,8 +56,10 @@ func (s *Server) previewHandler(c echo.Context) error {
 		img, err = decodeAI(absPath)
 	case ".crw":
 		img, err = decodeCRW(absPath)
+	case ".mp4", ".mov":
+		img, err = decodeVideo(absPath)
 	default:
-		// Standard image formats (jpg, png, gif, webp)
+		// Standard image formats (jpg, png, gif, webp, heic, tif, tiff)
 		file, ferr := os.Open(absPath)
 		if ferr != nil {
 			return c.String(http.StatusInternalServerError, "Error opening file")
@@ -314,6 +317,59 @@ func decodeCRW(path string) (image.Image, error) {
 	img, err := raw.ImportRaw(path)
 	if err != nil {
 		return nil, fmt.Errorf("failed to import RAW file: %w", err)
+	}
+
+	return img, nil
+}
+
+// decodeVideo extracts the first frame from MP4/MOV video files using ffmpeg
+func decodeVideo(path string) (image.Image, error) {
+	// Create temporary output file for frame
+	tmpFile, err := os.CreateTemp("", "video-frame-*.jpg")
+	if err != nil {
+		return nil, fmt.Errorf("failed to create temp file: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	tmpFile.Close()
+	defer os.Remove(tmpPath)
+
+	// Use ffmpeg to extract first frame
+	// -i: input file
+	// -vframes 1: extract only 1 frame
+	// -q:v 2: high quality (scale 2-31, lower is better)
+	// -y: overwrite output file
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "ffmpeg",
+		"-i", path,
+		"-vframes", "1",
+		"-q:v", "2",
+		"-f", "image2",
+		"-y",
+		tmpPath,
+	)
+
+	// Capture stderr for error reporting
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+
+	// Run the command
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("ffmpeg command failed: %w (stderr: %s)", err, stderr.String())
+	}
+
+	// Read the generated frame
+	frameFile, err := os.Open(tmpPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open extracted frame: %w", err)
+	}
+	defer frameFile.Close()
+
+	// Decode the frame
+	img, _, err := image.Decode(frameFile)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode frame: %w", err)
 	}
 
 	return img, nil
