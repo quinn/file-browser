@@ -89,6 +89,11 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 				if videoData, err := metadata.ExtractVideoMetadata(absItemPath); err == nil {
 					fileEntry.Metadata = videoData
 				}
+			case ".heic":
+				// Use exiftool for HEIC files
+				if heicData, err := metadata.ExtractHEIC(absItemPath); err == nil {
+					fileEntry.Metadata = heicData
+				}
 			default:
 				// Use standard EXIF extraction for images that support it
 				if isExifSupported(entry.Name()) {
@@ -123,9 +128,9 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 // isExifSupported checks if the file format supports standard EXIF metadata
 func isExifSupported(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
-	// EXIF is in JPEG, TIFF, and HEIC formats (excluding CRW which needs libraw)
+	// EXIF is in JPEG and TIFF formats (CRW and HEIC are handled separately)
 	switch ext {
-	case ".jpg", ".jpeg", ".tif", ".tiff", ".heic":
+	case ".jpg", ".jpeg", ".tif", ".tiff":
 		return true
 	default:
 		return false
