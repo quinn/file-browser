@@ -98,6 +98,11 @@ func isImageExtension(ext string) bool {
 		".pdf":  true,
 		".ai":   true,
 		".crw":  true,
+		".heic": true,
+		".tif":  true,
+		".tiff": true,
+		".mp4":  true,
+		".mov":  true,
 	}
 	return imageExtensions[ext]
 }

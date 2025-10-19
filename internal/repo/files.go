@@ -16,7 +16,7 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 	if strings.HasPrefix(relativePath, "/") {
 		return nil, fmt.Errorf("relative path must not start with /")
 	}
-	
+
 	if page < 1 {
 		page = 1
 	}
@@ -32,7 +32,7 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 	// Sort entries: directories first (alphabetically), then files (alphabetically)
 	sortedEntries := make([]os.DirEntry, len(entries))
 	copy(sortedEntries, entries)
-	
+
 	// Separate directories and files
 	var dirs, files []os.DirEntry
 	for _, entry := range sortedEntries {
@@ -42,28 +42,28 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 			files = append(files, entry)
 		}
 	}
-	
+
 	// Combine: dirs first, then files (both already alphabetically sorted from ReadDir)
 	sortedEntries = append(dirs, files...)
 
 	// Calculate pagination
 	totalCount := int64(len(sortedEntries))
 	totalPages := int((totalCount + int64(perPage) - 1) / int64(perPage))
-	
+
 	// Calculate start and end indices for pagination
 	start := (page - 1) * perPage
 	end := start + perPage
-	
+
 	if start > len(sortedEntries) {
 		start = len(sortedEntries)
 	}
 	if end > len(sortedEntries) {
 		end = len(sortedEntries)
 	}
-	
+
 	// Get only the entries for this page
 	pageEntries := sortedEntries[start:end]
-	
+
 	// Now process metadata only for the entries we're displaying
 	fileEntries := make([]models.FileEntry, 0, len(pageEntries))
 	for _, entry := range pageEntries {
@@ -75,17 +75,26 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 			Path:  itemPath,
 		}
 
-		// Extract metadata for supported image files
-		if !entry.IsDir() && isImageFile(entry.Name()) {
-			if isCRWFile(entry.Name()) {
+		// Extract metadata for supported files
+		if !entry.IsDir() {
+			ext := strings.ToLower(filepath.Ext(entry.Name()))
+			switch ext {
+			case ".crw":
 				// Use libraw for CRW files
 				if crwData, err := metadata.ExtractCRW(absItemPath); err == nil {
-					fileEntry.ExifData = crwData
+					fileEntry.Metadata = crwData
 				}
-			} else if isExifSupported(entry.Name()) {
-				// Use standard EXIF extraction for other formats
-				if exifData, err := metadata.ExtractExif(absItemPath); err == nil {
-					fileEntry.ExifData = exifData
+			case ".mp4", ".mov":
+				// Extract video metadata
+				if videoData, err := metadata.ExtractVideoMetadata(absItemPath); err == nil {
+					fileEntry.Metadata = videoData
+				}
+			default:
+				// Use standard EXIF extraction for images that support it
+				if isExifSupported(entry.Name()) {
+					if exifData, err := metadata.ExtractExif(absItemPath); err == nil {
+						fileEntry.Metadata = exifData
+					}
 				}
 			}
 		}
@@ -111,29 +120,12 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 	}, nil
 }
 
-// isImageFile checks if a file is an image based on its extension
-func isImageFile(filename string) bool {
-	ext := strings.ToLower(filepath.Ext(filename))
-	switch ext {
-	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".psd", ".svg", ".pdf", ".ai", ".crw":
-		return true
-	default:
-		return false
-	}
-}
-
-// isCRWFile checks if the file is a Canon RAW (CRW) file
-func isCRWFile(filename string) bool {
-	ext := strings.ToLower(filepath.Ext(filename))
-	return ext == ".crw"
-}
-
 // isExifSupported checks if the file format supports standard EXIF metadata
 func isExifSupported(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
-	// EXIF is in JPEG and TIFF-based formats (excluding CRW which needs libraw)
+	// EXIF is in JPEG, TIFF, and HEIC formats (excluding CRW which needs libraw)
 	switch ext {
-	case ".jpg", ".jpeg", ".tif", ".tiff":
+	case ".jpg", ".jpeg", ".tif", ".tiff", ".heic":
 		return true
 	default:
 		return false

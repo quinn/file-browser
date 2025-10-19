@@ -8,7 +8,7 @@ import (
 )
 
 // ExtractExif extracts EXIF metadata from an image file
-func ExtractExif(filepath string) (*models.ImageMetadata, error) {
+func ExtractExif(filepath string) (*models.FileMetadata, error) {
 	file, err := os.Open(filepath)
 	if err != nil {
 		return nil, err
@@ -21,14 +21,18 @@ func ExtractExif(filepath string) (*models.ImageMetadata, error) {
 		return nil, err
 	}
 
-	meta := &models.ImageMetadata{}
+	meta := &models.FileMetadata{}
 
 	// Camera make and model
 	if make, err := x.Get(exif.Make); err == nil {
-		meta.CameraMake, _ = make.StringVal()
+		if val, _ := make.StringVal(); val != "" {
+			meta.CameraMake = val
+		}
 	}
 	if model, err := x.Get(exif.Model); err == nil {
-		meta.CameraModel, _ = model.StringVal()
+		if val, _ := model.StringVal(); val != "" {
+			meta.CameraModel = val
+		}
 	}
 
 	// Date taken

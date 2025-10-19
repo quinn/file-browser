@@ -9,13 +9,13 @@ import (
 )
 
 // ExtractCRW extracts metadata from Canon RAW (CRW) files using libraw
-func ExtractCRW(filepath string) (*models.ImageMetadata, error) {
+func ExtractCRW(filepath string) (*models.FileMetadata, error) {
 	rawMetadata, err := raw.ExtractMetadata(filepath)
 	if err != nil {
 		return nil, err
 	}
 
-	meta := &models.ImageMetadata{
+	meta := &models.FileMetadata{
 		CameraMake:  rawMetadata.Camera.Make,
 		CameraModel: rawMetadata.Camera.Model,
 		Width:       rawMetadata.Width,
@@ -47,6 +47,7 @@ func ExtractCRW(filepath string) (*models.ImageMetadata, error) {
 
 	// Add lens information if available
 	if rawMetadata.Lens.Model != "" {
+		meta.Lens = rawMetadata.Lens.Model
 		// Store focal length info in FocalLength field
 		if rawMetadata.Lens.MinFocal > 0 && rawMetadata.Lens.MaxFocal > 0 {
 			if rawMetadata.Lens.MinFocal == rawMetadata.Lens.MaxFocal {

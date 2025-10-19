@@ -117,10 +117,10 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		iconNode = Span(Class("icon"), g.Text(icon))
 	}
 
-	// Render EXIF metadata if available
+	// Render metadata if available
 	var metadataNode g.Node
-	if fileEntry.ExifData != nil {
-		metadataNode = ExifData(fileEntry.ExifData)
+	if fileEntry.Metadata != nil {
+		metadataNode = FileMetadata(fileEntry.Metadata)
 	}
 
 	nodes := []g.Node{
@@ -187,57 +187,67 @@ func ActionSelect(path, name string, isDir bool) g.Node {
 func IsImageFile(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
 	switch ext {
-	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".psd", ".svg", ".pdf", ".ai", ".crw":
+	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".psd", ".svg", ".pdf", ".ai", ".crw", ".heic", ".tif", ".tiff", ".mp4", ".mov":
 		return true
 	default:
 		return false
 	}
 }
 
-// ExifData creates a node to display EXIF metadata
-func ExifData(exif *models.ImageMetadata) g.Node {
+// FileMetadata creates a node to display file metadata (EXIF, video info, etc.)
+func FileMetadata(metadata *models.FileMetadata) g.Node {
 	var items []string
 
 	// Camera info
-	if exif.CameraModel != "" {
-		camera := exif.CameraModel
-		if exif.CameraMake != "" && !strings.Contains(exif.CameraModel, exif.CameraMake) {
-			camera = exif.CameraMake + " " + camera
+	if metadata.CameraModel != "" {
+		camera := metadata.CameraModel
+		if metadata.CameraMake != "" && !strings.Contains(metadata.CameraModel, metadata.CameraMake) {
+			camera = metadata.CameraMake + " " + camera
 		}
 		items = append(items, "📷 "+camera)
 	}
 
-	// Dimensions
-	if exif.Width > 0 && exif.Height > 0 {
-		items = append(items, fmt.Sprintf("📐 %dx%d", exif.Width, exif.Height))
+	// Dimensions/Resolution
+	if metadata.Width > 0 && metadata.Height > 0 {
+		items = append(items, fmt.Sprintf("📐 %dx%d", metadata.Width, metadata.Height))
 	}
 
-	// Date taken
-	if exif.DateTaken != nil {
-		items = append(items, "📅 "+exif.DateTaken.Format("2006-01-02 15:04"))
+	// Date taken (normalized field for both images and videos)
+	if metadata.DateTaken != nil {
+		items = append(items, "📅 "+metadata.DateTaken.Format("2006-01-02 15:04"))
 	}
 
-	// Camera settings
+	// Duration (for videos)
+	if metadata.Duration != nil {
+		items = append(items, "⏱️ "+metadata.Duration.String())
+	}
+
+	// Camera/video settings
 	var settings []string
-	if exif.FocalLength != "" {
-		settings = append(settings, exif.FocalLength)
+	if metadata.FocalLength != "" {
+		settings = append(settings, metadata.FocalLength)
 	}
-	if exif.FNumber != "" {
-		settings = append(settings, exif.FNumber)
+	if metadata.FNumber != "" {
+		settings = append(settings, metadata.FNumber)
 	}
-	if exif.ExposureTime != "" {
-		settings = append(settings, exif.ExposureTime)
+	if metadata.ExposureTime != "" {
+		settings = append(settings, metadata.ExposureTime)
 	}
-	if exif.ISO != "" {
-		settings = append(settings, "ISO "+exif.ISO)
+	if metadata.ISO != "" {
+		settings = append(settings, "ISO "+metadata.ISO)
 	}
 	if len(settings) > 0 {
 		items = append(items, "⚙️ "+strings.Join(settings, ", "))
 	}
 
 	// GPS coordinates
-	if exif.Latitude != nil && exif.Longitude != nil {
-		items = append(items, fmt.Sprintf("📍 %.6f, %.6f", *exif.Latitude, *exif.Longitude))
+	if metadata.Latitude != nil && metadata.Longitude != nil {
+		items = append(items, fmt.Sprintf("📍 %.6f, %.6f", *metadata.Latitude, *metadata.Longitude))
+	}
+
+	// Lens info
+	if metadata.Lens != "" {
+		items = append(items, "🔍 "+metadata.Lens)
 	}
 
 	if len(items) == 0 {

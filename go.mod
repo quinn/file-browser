@@ -17,8 +17,10 @@ require (
 )
 
 require (
+	github.com/abema/go-mp4 v1.2.0 // indirect
 	github.com/ebitengine/purego v0.8.4 // indirect
 	github.com/golang-jwt/jwt v3.2.2+incompatible // indirect
+	github.com/google/uuid v1.1.2 // indirect
 	github.com/gopherjs/gopherjs v1.17.2 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
