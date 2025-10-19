@@ -34,6 +34,17 @@ func New(dataDir string) (*DB, error) {
 
 // EnqueueAction adds a new action to the queue
 func (db *DB) EnqueueAction(path, name string, isDir bool, action string) (*models.QueuedAction, error) {
+	// If this is a directory action, check that no child items have pending actions
+	if isDir {
+		hasChildActions, err := db.hasActionsInDirectory(path)
+		if err != nil {
+			return nil, fmt.Errorf("failed to check for child actions: %w", err)
+		}
+		if hasChildActions {
+			return nil, fmt.Errorf("cannot apply action to directory: items within this directory have enqueued actions")
+		}
+	}
+
 	queuedAction := &models.QueuedAction{
 		Path:   path,
 		Name:   name,
@@ -65,7 +76,7 @@ func (db *DB) GetPendingActions() ([]models.QueuedAction, error) {
 
 // UpdateActionStatus updates the status of a queued action
 func (db *DB) UpdateActionStatus(id uint, status models.ActionStatus, errorMsg string) error {
-	updates := map[string]interface{}{
+	updates := map[string]any{
 		"status": status,
 	}
 
@@ -100,34 +111,34 @@ func (db *DB) GetAllActions(status models.ActionStatus) ([]models.QueuedAction, 
 // Returns nil if no action is found (not an error - this is expected for most files)
 func (db *DB) GetActionForPath(path string) (*models.QueuedAction, error) {
 	var action models.QueuedAction
-	
+
 	// Check for actions on this exact path first, then parent paths
 	// Exclude completed actions
 	err := db.Where("path = ? AND status != ?", path, models.ActionStatusCompleted).
 		Order("created_at DESC").
 		First(&action).Error
-	
+
 	if err == nil {
 		return &action, nil
 	}
-	
+
 	// If not found, check parent folders
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		// Check if any parent folder has an action (folder actions apply to descendants)
 		err = db.Where("is_dir = ? AND status != ? AND ? LIKE path || '%'", true, models.ActionStatusCompleted, path).
 			Order("created_at DESC").
 			First(&action).Error
-		
+
 		if err == nil {
 			return &action, nil
 		}
-		
+
 		// No action found - this is expected, not an error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, nil
 		}
 	}
-	
+
 	// Actual error occurred
 	return nil, fmt.Errorf("failed to query action for path %s: %w", path, err)
 }
@@ -173,4 +184,24 @@ func (db *DB) GetActionsPaginated(page, perPage int, status models.ActionStatus)
 			ItemsShown:   len(actions),
 		},
 	}, nil
+}
+
+// hasActionsInDirectory checks if there are any non-completed actions on items within a directory
+func (db *DB) hasActionsInDirectory(dirPath string) (bool, error) {
+	var count int64
+
+	// Check for any non-completed actions where the path starts with dirPath/
+	// This finds all items within the directory (but not the directory itself)
+	err := db.Model(&models.QueuedAction{}).
+		Where("status != ? AND path LIKE ? AND path != ?",
+			models.ActionStatusCompleted,
+			dirPath+"/%",
+			dirPath).
+		Count(&count).Error
+
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
 }
