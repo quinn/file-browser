@@ -120,11 +120,11 @@ func GetDirectoryEntries(absolutePath, relativePath string, db *db.DB, page, per
 			}
 		}
 
-		action, err := db.GetActionForPath(itemPath)
+		task, err := db.GetTaskForPath(itemPath)
 		if err != nil {
-			return nil, fmt.Errorf("failed to get action for %s: %w", itemPath, err)
+			return nil, fmt.Errorf("failed to get task for %s: %w", itemPath, err)
 		}
-		fileEntry.Action = action
+		fileEntry.Task = task
 
 		fileEntries = append(fileEntries, fileEntry)
 	}

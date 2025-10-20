@@ -6,18 +6,18 @@ import (
 	"gorm.io/gorm"
 )
 
-// ActionStatus represents the status of a queued action
-type ActionStatus string
+// TaskStatus represents the status of a queued task
+type TaskStatus string
 
 const (
-	ActionStatusPending    ActionStatus = "pending"
-	ActionStatusProcessing ActionStatus = "processing"
-	ActionStatusCompleted  ActionStatus = "completed"
-	ActionStatusFailed     ActionStatus = "failed"
+	TaskStatusPending    TaskStatus = "pending"
+	TaskStatusProcessing TaskStatus = "processing"
+	TaskStatusCompleted  TaskStatus = "completed"
+	TaskStatusFailed     TaskStatus = "failed"
 )
 
-// QueuedAction represents an action queued for processing on a file or folder
-type QueuedAction struct {
+// Task represents a task queued for processing on a file or folder
+type Task struct {
 	ID         uint           `gorm:"primarykey" json:"id"`
 	CreatedAt  time.Time      `json:"created_at"`
 	UpdatedAt  time.Time      `json:"updated_at"`
@@ -28,17 +28,18 @@ type QueuedAction struct {
 	Name       string `gorm:"not null" json:"name"`              // File/folder name
 	IsDir      bool   `gorm:"not null" json:"is_dir"`            // Whether it's a directory
 	
-	// Action details
-	Action     string       `gorm:"not null;index" json:"action"`  // Action type (e.g., "copy", "move", "delete")
-	Status     ActionStatus `gorm:"not null;index;default:pending" json:"status"`
+	// Task details
+	ActionCode string     `gorm:"not null;index" json:"action_code"`  // Action code (foreign key to actions.code)
+	Action     Action     `gorm:"foreignKey:ActionCode;references:Code" json:"-"` // Associated action
+	Status     TaskStatus `gorm:"not null;index;default:pending" json:"status"`
 	
 	// Additional metadata
 	Metadata   string `json:"metadata,omitempty"`                // JSON string for any additional data
 	Error      string `json:"error,omitempty"`                   // Error message if failed
 }
 
-// ActionPage represents a page of actions with pagination info
-type ActionPage struct {
-	Actions        []QueuedAction
+// TaskPage represents a page of tasks with pagination info
+type TaskPage struct {
+	Tasks          []Task
 	PaginationInfo PaginationInfo
 }

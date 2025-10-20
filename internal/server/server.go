@@ -58,11 +58,18 @@ func (s *Server) Start() error {
 	e.GET("/download/*", s.downloadHandler, s.pathSecurityMiddleware)
 	e.GET("/preview/*", s.previewHandler, s.pathSecurityMiddleware)
 
-	// Actions page
-	e.GET("/actions", s.actionsPageHandler)
+	// Tasks page (queued work items)
+	e.GET("/tasks", s.tasksPageHandler)
 
-	// Action queue API endpoints
-	e.POST("/api/actions/enqueue", s.enqueueActionHandler)
+	// Task queue API endpoints
+	e.POST("/api/tasks/enqueue", s.enqueueTaskHandler)
+
+	// Action management (CRUD for action types)
+	e.GET("/actions/manage", s.actionsManagementPageHandler)
+	e.POST("/api/actions", s.createActionHandler)
+	e.PUT("/api/actions/:code", s.updateActionHandler)
+	e.DELETE("/api/actions/:code", s.deleteActionHandler)
+	e.POST("/api/actions/:code/toggle", s.toggleActionHandler)
 
 	fmt.Printf("Starting file browser on http://localhost:%s\n", s.port)
 	fmt.Printf("Browsing: %s\n", s.rootPath)
