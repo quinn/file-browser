@@ -23,10 +23,18 @@ func Browse(currentPath string, filePage *models.FilePage) g.Node {
 		h.Div(
 			h.Class("page-header"),
 			h.H1(g.Text("File Browser")),
-			h.A(
-				h.Href("/actions"),
-				h.Class("actions-link"),
-				g.Text("📋 View Queued Actions"),
+			h.Div(
+				h.Class("header-links"),
+				h.A(
+					h.Href("/tasks"),
+					h.Class("actions-link"),
+					g.Text("📋 View Tasks"),
+				),
+				h.A(
+					h.Href("/actions/manage"),
+					h.Class("actions-link"),
+					g.Text("⚙️ Manage Actions"),
+				),
 			),
 		),
 		components.Breadcrumb(currentPath),

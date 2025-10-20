@@ -86,6 +86,12 @@ h1 {
 	flex: 1;
 }
 
+.header-links {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
 .actions-link {
 	padding: 10px 16px;
 	background-color: var(--color-bg-download);
@@ -310,25 +316,270 @@ h1 {
 	}
 }
 
-/* Actions page */
+/* Actions Management Page */
 .actions-nav {
-	margin-bottom: 20px;
+	margin-bottom: 24px;
+	padding: 12px 16px;
+	background-color: var(--color-bg-breadcrumb);
+	border-radius: 6px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
 }
 
 .actions-nav a {
 	color: var(--color-text-link);
 	text-decoration: none;
 	font-size: 14px;
-	padding: 8px 12px;
-	background-color: var(--color-bg-breadcrumb);
-	border-radius: 4px;
-	display: inline-block;
-	transition: background-color 0.2s;
+	font-weight: 500;
+	transition: color 0.2s;
 }
 
 .actions-nav a:hover {
-	background-color: var(--color-border-primary);
-	text-decoration: none;
+	color: var(--color-text-link-hover);
+	text-decoration: underline;
+}
+
+.nav-separator {
+	color: var(--color-text-secondary);
+}
+
+/* Create Action Form */
+.create-action-form {
+	background-color: var(--color-bg-breadcrumb);
+	padding: 24px;
+	border-radius: 8px;
+	margin-bottom: 32px;
+	border: 1px solid var(--color-border-primary);
+}
+
+.create-action-form h2 {
+	margin-top: 0;
+	margin-bottom: 20px;
+	font-size: 18px;
+	color: var(--color-text-primary);
+	border-bottom: 2px solid var(--color-border-accent);
+	padding-bottom: 8px;
+}
+
+.create-action-form form {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 16px;
+}
+
+.form-row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.form-row label {
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--color-text-primary);
+}
+
+.form-row input[type="text"],
+.form-row input[type="number"] {
+	padding: 10px 12px;
+	border: 1px solid var(--color-border-primary);
+	border-radius: 5px;
+	background-color: var(--color-bg-container);
+	color: var(--color-text-primary);
+	font-size: 14px;
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-row input[type="text"]:focus,
+.form-row input[type="number"]:focus {
+	outline: none;
+	border-color: var(--color-border-accent);
+	box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.form-row input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+	cursor: pointer;
+	accent-color: var(--color-border-accent);
+}
+
+/* Button Styles */
+.btn-primary {
+	grid-column: 1 / -1;
+	padding: 12px 24px;
+	background-color: var(--color-border-accent);
+	color: white;
+	border: none;
+	border-radius: 6px;
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary:hover {
+	background-color: var(--color-text-link-hover);
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+	transform: translateY(-1px);
+}
+
+.btn-primary:active {
+	transform: translateY(0);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-danger {
+	padding: 8px 14px;
+	background-color: #dc3545;
+	color: white;
+	border: none;
+	border-radius: 5px;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.btn-danger:hover {
+	background-color: #c82333;
+	box-shadow: 0 2px 6px rgba(220, 53, 69, 0.3);
+}
+
+.btn-small {
+	padding: 6px 12px;
+	font-size: 12px;
+}
+
+/* Actions Management Table */
+.actions-management-table-container {
+	background-color: var(--color-bg-container);
+	border: 1px solid var(--color-border-primary);
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: 0 2px 4px var(--color-shadow-light);
+}
+
+.actions-management-table-container h2 {
+	margin: 0;
+	padding: 16px 20px;
+	font-size: 18px;
+	background-color: var(--color-bg-breadcrumb);
+	border-bottom: 2px solid var(--color-border-primary);
+	color: var(--color-text-primary);
+}
+
+.actions-management-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.actions-management-table thead {
+	background-color: var(--color-bg-breadcrumb);
+	position: sticky;
+	top: 0;
+}
+
+.actions-management-table th {
+	padding: 14px 16px;
+	text-align: left;
+	font-weight: 600;
+	color: var(--color-text-primary);
+	font-size: 13px;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	border-bottom: 2px solid var(--color-border-primary);
+}
+
+.actions-management-table td {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--color-border-primary);
+	color: var(--color-text-primary);
+	vertical-align: middle;
+}
+
+.actions-management-table tbody tr {
+	transition: background-color 0.2s;
+}
+
+.actions-management-table tbody tr:hover {
+	background-color: var(--color-bg-file-item-hover);
+}
+
+.actions-management-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+/* Table Cell Styles */
+.icon-cell {
+	font-size: 24px;
+	width: 60px;
+	text-align: center;
+}
+
+.code-cell {
+	font-family: 'Courier New', monospace;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--color-text-link);
+}
+
+.description-cell {
+	color: var(--color-text-secondary);
+	font-size: 13px;
+	max-width: 300px;
+}
+
+.order-cell {
+	text-align: center;
+	font-weight: 600;
+	width: 80px;
+}
+
+.enabled-cell {
+	width: 120px;
+}
+
+.actions-cell {
+	width: 100px;
+	text-align: right;
+}
+
+/* Toggle Button */
+.toggle-btn {
+	padding: 6px 14px;
+	border: none;
+	border-radius: 20px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.toggle-enabled {
+	background-color: #28a745;
+	color: white;
+}
+
+.toggle-enabled:hover {
+	background-color: #218838;
+	box-shadow: 0 2px 6px rgba(40, 167, 69, 0.3);
+}
+
+.toggle-disabled {
+	background-color: #6c757d;
+	color: white;
+}
+
+.toggle-disabled:hover {
+	background-color: #5a6268;
+	box-shadow: 0 2px 6px rgba(108, 117, 125, 0.3);
 }
 
 /* Status filter bar */
@@ -565,5 +816,32 @@ h1 {
 	
 	.error-cell {
 		max-width: 100px;
+	}
+	
+	/* Action Management Mobile */
+	.create-action-form {
+		padding: 16px;
+	}
+	
+	.create-action-form form {
+		grid-template-columns: 1fr;
+	}
+	
+	.actions-management-table {
+		font-size: 12px;
+	}
+	
+	.actions-management-table th,
+	.actions-management-table td {
+		padding: 10px 8px;
+	}
+	
+	.description-cell {
+		display: none;
+	}
+	
+	.icon-cell {
+		font-size: 20px;
+		width: 40px;
 	}
 }
