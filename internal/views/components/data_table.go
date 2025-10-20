@@ -5,13 +5,11 @@ import (
 	h "github.com/maragudk/gomponents/html"
 )
 
-// DataTable renders a table with consistent structure
-// containerClass: CSS class for the outer container div
-// tableClass: CSS class for the table element
+// DataTable renders a table with consistent shared styling
 // tbodyID: Optional ID for the tbody element (for HTMX targets)
 // headers: List of header text strings
 // rows: List of row nodes (typically h.Tr elements)
-func DataTable(containerClass, tableClass, tbodyID string, headers []string, rows []g.Node) g.Node {
+func DataTable(tbodyID string, headers []string, rows []g.Node) g.Node {
 	// Build header row
 	var headerCells []g.Node
 	for _, header := range headers {
@@ -25,9 +23,9 @@ func DataTable(containerClass, tableClass, tbodyID string, headers []string, row
 	}
 
 	return h.Div(
-		h.Class(containerClass),
+		h.Class("data-table-container"),
 		h.Table(
-			h.Class(tableClass),
+			h.Class("data-table"),
 			h.THead(h.Tr(g.Group(headerCells))),
 			h.TBody(tbodyAttrs...),
 		),

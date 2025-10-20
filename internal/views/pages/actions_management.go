@@ -11,9 +11,9 @@ import (
 func ActionsManagement(actions []models.Action) g.Node {
 	return components.Layout(
 		"Manage Actions",
-		h.H1(g.Text("Manage Actions")),
-		components.NavBar("actions-nav",
-			components.NavLink{Href: "/", Text: "← Back to File Browser"},
+		components.PageHeader("Manage Actions"),
+		components.NavBar(
+			components.NavLink{Href: "/", Text: "File Browser"},
 			components.NavLink{Href: "/tasks", Text: "View Tasks"},
 		),
 		h.P(g.Text("Configure the actions that can be performed on files and folders.")),
@@ -66,9 +66,8 @@ func actionsManagementTable(actions []models.Action) g.Node {
 	}
 
 	headers := []string{"Icon", "Code", "Name", "Description", "Order", "Enabled", "Actions"}
-	return h.Div(
-		h.Class("actions-management-table-container"),
+	return g.Group([]g.Node{
 		h.H2(g.Text("Existing Actions")),
-		components.DataTable("", "actions-management-table", "actions-table-body", headers, rows),
-	)
+		components.DataTable("actions-table-body", headers, rows),
+	})
 }

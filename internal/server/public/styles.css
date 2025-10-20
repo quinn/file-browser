@@ -72,40 +72,12 @@ h1 {
 }
 
 .page-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
 	margin-bottom: 20px;
-	flex-wrap: wrap;
-	gap: 10px;
 }
 
 .page-header h1 {
 	margin-bottom: 0;
 	border-bottom: none;
-	flex: 1;
-}
-
-.header-links {
-	display: flex;
-	gap: 10px;
-	flex-wrap: wrap;
-}
-
-.actions-link {
-	padding: 10px 16px;
-	background-color: var(--color-bg-download);
-	color: white;
-	text-decoration: none;
-	border-radius: 5px;
-	font-size: 14px;
-	font-weight: 500;
-	transition: background-color 0.2s;
-	white-space: nowrap;
-}
-
-.actions-link:hover {
-	background-color: var(--color-bg-download-hover);
 }
 
 .breadcrumb {
@@ -316,27 +288,28 @@ h1 {
 	}
 }
 
-/* Actions Management Page */
-.actions-nav {
+/* Shared Page Navigation */
+.page-nav {
 	margin-bottom: 24px;
 	padding: 12px 16px;
 	background-color: var(--color-bg-breadcrumb);
-	border-radius: 6px;
+	border-radius: 5px;
+	border: 1px solid var(--color-border-primary);
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 16px;
 	flex-wrap: wrap;
 }
 
-.actions-nav a {
+.page-nav a {
 	color: var(--color-text-link);
 	text-decoration: none;
 	font-size: 14px;
-	font-weight: 500;
+	padding: 4px 8px;
 	transition: color 0.2s;
 }
 
-.actions-nav a:hover {
+.page-nav a:hover {
 	color: var(--color-text-link-hover);
 	text-decoration: underline;
 }
@@ -454,16 +427,17 @@ h1 {
 	font-size: 12px;
 }
 
-/* Actions Management Table */
-.actions-management-table-container {
+/* Shared Data Table */
+.data-table-container {
 	background-color: var(--color-bg-container);
 	border: 1px solid var(--color-border-primary);
 	border-radius: 8px;
 	overflow: hidden;
 	box-shadow: 0 2px 4px var(--color-shadow-light);
+	margin-bottom: 20px;
 }
 
-.actions-management-table-container h2 {
+.data-table-container + h2 {
 	margin: 0;
 	padding: 16px 20px;
 	font-size: 18px;
@@ -472,19 +446,19 @@ h1 {
 	color: var(--color-text-primary);
 }
 
-.actions-management-table {
+.data-table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 14px;
 }
 
-.actions-management-table thead {
+.data-table thead {
 	background-color: var(--color-bg-breadcrumb);
 	position: sticky;
 	top: 0;
 }
 
-.actions-management-table th {
+.data-table th {
 	padding: 14px 16px;
 	text-align: left;
 	font-weight: 600;
@@ -495,22 +469,22 @@ h1 {
 	border-bottom: 2px solid var(--color-border-primary);
 }
 
-.actions-management-table td {
+.data-table td {
 	padding: 14px 16px;
 	border-bottom: 1px solid var(--color-border-primary);
 	color: var(--color-text-primary);
 	vertical-align: middle;
 }
 
-.actions-management-table tbody tr {
+.data-table tbody tr {
 	transition: background-color 0.2s;
 }
 
-.actions-management-table tbody tr:hover {
+.data-table tbody tr:hover {
 	background-color: var(--color-bg-file-item-hover);
 }
 
-.actions-management-table tbody tr:last-child td {
+.data-table tbody tr:last-child td {
 	border-bottom: none;
 }
 
@@ -613,49 +587,7 @@ h1 {
 	border-color: var(--color-border-accent);
 }
 
-/* Actions table */
-.actions-table-container {
-	overflow-x: auto;
-	margin-bottom: 20px;
-	border: 1px solid var(--color-border-primary);
-	border-radius: 5px;
-}
-
-.actions-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: 14px;
-	background-color: var(--color-bg-container);
-}
-
-.actions-table thead {
-	background-color: var(--color-bg-breadcrumb);
-	position: sticky;
-	top: 0;
-}
-
-.actions-table th {
-	padding: 12px 15px;
-	text-align: left;
-	font-weight: 600;
-	border-bottom: 2px solid var(--color-border-primary);
-	color: var(--color-text-primary);
-}
-
-.actions-table td {
-	padding: 10px 15px;
-	border-bottom: 1px solid var(--color-border-primary);
-	color: var(--color-text-primary);
-}
-
-.actions-table tbody tr:hover {
-	background-color: var(--color-bg-file-item-hover);
-}
-
-.actions-table tbody tr:last-child td {
-	border-bottom: none;
-}
-
+/* Table Cell Styles - shared across all data tables */
 .name-cell {
 	font-weight: 500;
 	max-width: 200px;
@@ -797,13 +729,14 @@ h1 {
 		max-width: none;
 	}
 	
-	.actions-table {
+	/* Shared data table responsive styles */
+	.data-table {
 		font-size: 12px;
 	}
 	
-	.actions-table th,
-	.actions-table td {
-		padding: 8px 10px;
+	.data-table th,
+	.data-table td {
+		padding: 10px 8px;
 	}
 	
 	.path-cell {
@@ -825,15 +758,6 @@ h1 {
 	
 	.create-action-form form {
 		grid-template-columns: 1fr;
-	}
-	
-	.actions-management-table {
-		font-size: 12px;
-	}
-	
-	.actions-management-table th,
-	.actions-management-table td {
-		padding: 10px 8px;
 	}
 	
 	.description-cell {

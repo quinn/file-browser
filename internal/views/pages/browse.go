@@ -19,9 +19,10 @@ func Browse(currentPath string, filePage *models.FilePage) g.Node {
 
 	return components.Layout(
 		"File Browser - "+currentPath,
-		components.PageHeader("File Browser",
-			components.NavLink{Href: "/tasks", Text: "📋 View Tasks"},
-			components.NavLink{Href: "/actions/manage", Text: "⚙️ Manage Actions"},
+		components.PageHeader("File Browser"),
+		components.NavBar(
+			components.NavLink{Href: "/tasks", Text: "View Tasks"},
+			components.NavLink{Href: "/actions/manage", Text: "Manage Actions"},
 		),
 		components.Breadcrumb(currentPath),
 		components.FileList(currentPath, filePage.Entries),

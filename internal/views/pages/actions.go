@@ -21,15 +21,30 @@ func Tasks(taskPage *models.TaskPage, statusFilter models.TaskStatus) g.Node {
 
 	return components.Layout(
 		"Queued Tasks",
-		h.H1(g.Text("Queued Tasks")),
-		components.NavBar("tasks-nav",
-			components.NavLink{Href: "/", Text: "← Back to File Browser"},
+		components.PageHeader("Queued Tasks"),
+		components.NavBar(
+			components.NavLink{Href: "/", Text: "File Browser"},
 			components.NavLink{Href: "/actions/manage", Text: "Manage Actions"},
 		),
 		statusFilterBar(statusFilter),
 		tasksTable(taskPage),
 		components.Pagination(&taskPage.PaginationInfo),
 	)
+}
+
+// tasksTable renders the table of queued tasks
+func tasksTable(taskPage *models.TaskPage) g.Node {
+	if len(taskPage.Tasks) == 0 {
+		return components.EmptyState("No queued tasks found")
+	}
+
+	var rows []g.Node
+	for _, task := range taskPage.Tasks {
+		rows = append(rows, taskRow(task))
+	}
+
+	headers := []string{"ID", "Type", "Name", "Path", "Action", "Status", "Created", "Error"}
+	return components.DataTable("", headers, rows)
 }
 
 // statusFilterBar renders filter buttons for different statuses
@@ -64,21 +79,6 @@ func statusFilterBar(currentFilter models.TaskStatus) g.Node {
 		h.Class("status-filter-bar"),
 		g.Group(filterNodes),
 	)
-}
-
-// tasksTable renders the table of queued tasks
-func tasksTable(taskPage *models.TaskPage) g.Node {
-	if len(taskPage.Tasks) == 0 {
-		return components.EmptyState("No queued tasks found")
-	}
-
-	var rows []g.Node
-	for _, task := range taskPage.Tasks {
-		rows = append(rows, taskRow(task))
-	}
-
-	headers := []string{"ID", "Type", "Name", "Path", "Action", "Status", "Created", "Error"}
-	return components.DataTable("tasks-table-container", "tasks-table", "", headers, rows)
 }
 
 // taskRow renders a single task row
