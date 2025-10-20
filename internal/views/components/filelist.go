@@ -67,8 +67,8 @@ func FileList(currentPath string, entries []models.FileEntry) g.Node {
 // DirectoryItem renders a single directory item
 func DirectoryItem(fileEntry models.FileEntry) g.Node {
 	var actionNode g.Node
-	if fileEntry.Action != nil {
-		actionNode = ActionStatusBadge(fileEntry.Action.Status)
+	if fileEntry.Task != nil {
+		actionNode = TaskStatusBadge(fileEntry.Task.Status)
 	} else {
 		actionNode = ActionSelect(fileEntry.Path, fileEntry.Entry.Name(), true)
 	}
@@ -140,8 +140,8 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		g.Text("⬇️ Download"),
 	))
 
-	if fileEntry.Action != nil {
-		nodes = append(nodes, ActionStatusBadge(fileEntry.Action.Status))
+	if fileEntry.Task != nil {
+		nodes = append(nodes, TaskStatusBadge(fileEntry.Task.Status))
 	} else {
 		nodes = append(nodes, ActionSelect(path, entry.Name(), false))
 	}
@@ -163,8 +163,8 @@ func ActionSelect(path, name string, isDir bool) g.Node {
 			Input(Type("hidden"), Name("is_dir"), Value(fmt.Sprintf("%t", isDir))),
 			Select(
 				Class("action-dropdown"),
-				Name("action"),
-				g.Attr("hx-post", "/api/actions/enqueue"),
+				Name("action_code"),
+				g.Attr("hx-post", "/api/tasks/enqueue"),
 				g.Attr("hx-trigger", "change"),
 				g.Attr("hx-swap", "outerHTML"),
 				g.Attr("hx-target", "closest .action-select"),
@@ -173,11 +173,11 @@ func ActionSelect(path, name string, isDir bool) g.Node {
 					g.Attr("selected", ""),
 					g.Text("Choose action..."),
 				),
-				Option(Value("copy"), g.Text("Copy")),
-				Option(Value("move"), g.Text("Move")),
-				Option(Value("delete"), g.Text("Delete")),
-				Option(Value("archive"), g.Text("Archive")),
-				Option(Value("rename"), g.Text("Rename")),
+				Option(Value("copy"), g.Text("📋 Copy")),
+				Option(Value("move"), g.Text("➡️ Move")),
+				Option(Value("delete"), g.Text("🗑️ Delete")),
+				Option(Value("archive"), g.Text("📦 Archive")),
+				Option(Value("rename"), g.Text("✏️ Rename")),
 			),
 		),
 	)

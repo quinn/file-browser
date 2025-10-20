@@ -9,49 +9,54 @@ import (
 	"quinn.io/file-browser/internal/views/components"
 )
 
-// Actions renders the queued actions page with pagination
-func Actions(actionPage *models.ActionPage, statusFilter models.ActionStatus) g.Node {
+// Tasks renders the queued tasks page with pagination
+func Tasks(taskPage *models.TaskPage, statusFilter models.TaskStatus) g.Node {
 	// Set view-specific pagination fields
-	actionPage.PaginationInfo.BasePath = "/actions"
+	taskPage.PaginationInfo.BasePath = "/tasks"
 	if statusFilter != "" {
-		actionPage.PaginationInfo.QueryParams = map[string]string{
+		taskPage.PaginationInfo.QueryParams = map[string]string{
 			"status": string(statusFilter),
 		}
 	}
 
 	return components.Layout(
-		"Queued Actions",
-		h.H1(g.Text("Queued Actions")),
-		actionsNav(),
+		"Queued Tasks",
+		h.H1(g.Text("Queued Tasks")),
+		tasksNav(),
 		statusFilterBar(statusFilter),
-		actionsTable(actionPage),
-		components.Pagination(&actionPage.PaginationInfo),
+		tasksTable(taskPage),
+		components.Pagination(&taskPage.PaginationInfo),
 	)
 }
 
-// actionsNav renders a navigation bar with link back to browser
-func actionsNav() g.Node {
+// tasksNav renders a navigation bar with link back to browser
+func tasksNav() g.Node {
 	return h.Div(
-		h.Class("actions-nav"),
+		h.Class("tasks-nav"),
 		h.A(
 			h.Href("/"),
 			g.Text("← Back to File Browser"),
+		),
+		h.Span(h.Class("nav-separator"), g.Text(" | ")),
+		h.A(
+			h.Href("/actions/manage"),
+			g.Text("Manage Actions"),
 		),
 	)
 }
 
 // statusFilterBar renders filter buttons for different statuses
-func statusFilterBar(currentFilter models.ActionStatus) g.Node {
+func statusFilterBar(currentFilter models.TaskStatus) g.Node {
 	filters := []struct {
 		label  string
-		status models.ActionStatus
+		status models.TaskStatus
 		href   string
 	}{
-		{"All", "", "/actions"},
-		{"Pending", models.ActionStatusPending, "/actions?status=pending"},
-		{"Processing", models.ActionStatusProcessing, "/actions?status=processing"},
-		{"Completed", models.ActionStatusCompleted, "/actions?status=completed"},
-		{"Failed", models.ActionStatusFailed, "/actions?status=failed"},
+		{"All", "", "/tasks"},
+		{"Pending", models.TaskStatusPending, "/tasks?status=pending"},
+		{"Processing", models.TaskStatusProcessing, "/tasks?status=processing"},
+		{"Completed", models.TaskStatusCompleted, "/tasks?status=completed"},
+		{"Failed", models.TaskStatusFailed, "/tasks?status=failed"},
 	}
 
 	var filterNodes []g.Node
@@ -74,12 +79,12 @@ func statusFilterBar(currentFilter models.ActionStatus) g.Node {
 	)
 }
 
-// actionsTable renders the table of queued actions
-func actionsTable(actionPage *models.ActionPage) g.Node {
-	if len(actionPage.Actions) == 0 {
+// tasksTable renders the table of queued tasks
+func tasksTable(taskPage *models.TaskPage) g.Node {
+	if len(taskPage.Tasks) == 0 {
 		return h.Div(
 			h.Class("empty"),
-			g.Text("No queued actions found"),
+			g.Text("No queued tasks found"),
 		)
 	}
 
@@ -96,63 +101,63 @@ func actionsTable(actionPage *models.ActionPage) g.Node {
 		),
 	}
 
-	for _, action := range actionPage.Actions {
-		rows = append(rows, actionRow(action))
+	for _, task := range taskPage.Tasks {
+		rows = append(rows, taskRow(task))
 	}
 
 	return h.Div(
-		h.Class("actions-table-container"),
+		h.Class("tasks-table-container"),
 		h.Table(
-			h.Class("actions-table"),
+			h.Class("tasks-table"),
 			h.THead(rows[0]),
 			h.TBody(g.Group(rows[1:])),
 		),
 	)
 }
 
-// actionRow renders a single action row
-func actionRow(action models.QueuedAction) g.Node {
+// taskRow renders a single task row
+func taskRow(task models.Task) g.Node {
 	itemType := "📄 File"
-	if action.IsDir {
+	if task.IsDir {
 		itemType = "📁 Folder"
 	}
 
-	statusClass := "status-" + string(action.Status)
+	statusClass := "status-" + string(task.Status)
 
 	var errorNode g.Node
-	if action.Error != "" {
+	if task.Error != "" {
 		errorNode = h.Span(
 			h.Class("error-text"),
-			g.Text(action.Error),
+			g.Text(task.Error),
 		)
 	} else {
 		errorNode = g.Text("-")
 	}
 
 	return h.Tr(
-		h.Td(g.Text(fmt.Sprintf("#%d", action.ID))),
+		h.Td(g.Text(fmt.Sprintf("#%d", task.ID))),
 		h.Td(g.Text(itemType)),
 		h.Td(
 			h.Class("name-cell"),
-			g.Text(action.Name),
+			g.Text(task.Name),
 		),
 		h.Td(
 			h.Class("path-cell"),
-			g.Text(action.Path),
+			g.Text(task.Path),
 		),
 		h.Td(
 			h.Class("action-cell"),
-			g.Text(action.Action),
+			g.Text(task.ActionCode),
 		),
 		h.Td(
 			h.Span(
 				h.Class("status-badge "+statusClass),
-				g.Text(string(action.Status)),
+				g.Text(string(task.Status)),
 			),
 		),
 		h.Td(
 			h.Class("date-cell"),
-			g.Text(action.CreatedAt.Format("2006-01-02 15:04:05")),
+			g.Text(task.CreatedAt.Format("2006-01-02 15:04:05")),
 		),
 		h.Td(
 			h.Class("error-cell"),

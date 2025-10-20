@@ -106,8 +106,7 @@ func (s *Server) createActionHandler(c echo.Context) error {
 	}
 
 	triggerToast(c, "Action created successfully", "success")
-	c.Response().Header().Set("HX-Redirect", "/actions/manage")
-	return nil
+	return components.ActionRow(action).Render(c.Response().Writer)
 }
 
 // updateActionHandler handles updating an existing action
@@ -136,8 +135,7 @@ func (s *Server) updateActionHandler(c echo.Context) error {
 	}
 
 	triggerToast(c, "Action updated successfully", "success")
-	c.Response().Header().Set("HX-Redirect", "/actions/manage")
-	return nil
+	return components.ActionRow(action).Render(c.Response().Writer)
 }
 
 // deleteActionHandler handles deleting an action
@@ -149,7 +147,7 @@ func (s *Server) deleteActionHandler(c echo.Context) error {
 	}
 
 	triggerToast(c, "Action deleted successfully", "success")
-	c.Response().Header().Set("HX-Redirect", "/actions/manage")
+	// Return empty response - the delete swap will remove the row
 	return nil
 }
 
