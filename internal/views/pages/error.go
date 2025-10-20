@@ -11,9 +11,6 @@ func ErrorPage(err error) g.Node {
 		"Error",
 		h.H1(g.Text("Error")),
 		h.P(g.Text(err.Error())),
-		h.A(
-			h.Href("/"),
-			g.Text("Back to File Browser"),
-		),
+		components.LinkButton("/", "", "Back to File Browser"),
 	)
 }

@@ -2,7 +2,6 @@ package pages
 
 import (
 	g "github.com/maragudk/gomponents"
-	h "github.com/maragudk/gomponents/html"
 	"quinn.io/file-browser/internal/models"
 	"quinn.io/file-browser/internal/views/components"
 )
@@ -20,22 +19,9 @@ func Browse(currentPath string, filePage *models.FilePage) g.Node {
 
 	return components.Layout(
 		"File Browser - "+currentPath,
-		h.Div(
-			h.Class("page-header"),
-			h.H1(g.Text("File Browser")),
-			h.Div(
-				h.Class("header-links"),
-				h.A(
-					h.Href("/tasks"),
-					h.Class("actions-link"),
-					g.Text("📋 View Tasks"),
-				),
-				h.A(
-					h.Href("/actions/manage"),
-					h.Class("actions-link"),
-					g.Text("⚙️ Manage Actions"),
-				),
-			),
+		components.PageHeader("File Browser",
+			components.NavLink{Href: "/tasks", Text: "📋 View Tasks"},
+			components.NavLink{Href: "/actions/manage", Text: "⚙️ Manage Actions"},
 		),
 		components.Breadcrumb(currentPath),
 		components.FileList(currentPath, filePage.Entries),

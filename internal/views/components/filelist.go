@@ -54,7 +54,7 @@ func FileList(currentPath string, entries []models.FileEntry) g.Node {
 	if len(items) == 0 {
 		return Div(
 			Class("file-list"),
-			Div(Class("empty"), g.Text("Empty directory")),
+			EmptyState("Empty directory"),
 		)
 	}
 
@@ -134,11 +134,7 @@ func FileItem(fileEntry models.FileEntry) g.Node {
 		nodes = append(nodes, metadataNode)
 	}
 
-	nodes = append(nodes, A(
-		Href("/download/"+path),
-		Class("download-btn"),
-		g.Text("⬇️ Download"),
-	))
+	nodes = append(nodes, LinkButton("/download/"+path, "download-btn", "⬇️ Download"))
 
 	if fileEntry.Task != nil {
 		nodes = append(nodes, TaskStatusBadge(fileEntry.Task.Status))

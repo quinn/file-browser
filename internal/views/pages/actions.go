@@ -22,26 +22,13 @@ func Tasks(taskPage *models.TaskPage, statusFilter models.TaskStatus) g.Node {
 	return components.Layout(
 		"Queued Tasks",
 		h.H1(g.Text("Queued Tasks")),
-		tasksNav(),
+		components.NavBar("tasks-nav",
+			components.NavLink{Href: "/", Text: "← Back to File Browser"},
+			components.NavLink{Href: "/actions/manage", Text: "Manage Actions"},
+		),
 		statusFilterBar(statusFilter),
 		tasksTable(taskPage),
 		components.Pagination(&taskPage.PaginationInfo),
-	)
-}
-
-// tasksNav renders a navigation bar with link back to browser
-func tasksNav() g.Node {
-	return h.Div(
-		h.Class("tasks-nav"),
-		h.A(
-			h.Href("/"),
-			g.Text("← Back to File Browser"),
-		),
-		h.Span(h.Class("nav-separator"), g.Text(" | ")),
-		h.A(
-			h.Href("/actions/manage"),
-			g.Text("Manage Actions"),
-		),
 	)
 }
 
@@ -82,37 +69,16 @@ func statusFilterBar(currentFilter models.TaskStatus) g.Node {
 // tasksTable renders the table of queued tasks
 func tasksTable(taskPage *models.TaskPage) g.Node {
 	if len(taskPage.Tasks) == 0 {
-		return h.Div(
-			h.Class("empty"),
-			g.Text("No queued tasks found"),
-		)
+		return components.EmptyState("No queued tasks found")
 	}
 
-	rows := []g.Node{
-		h.Tr(
-			h.Th(g.Text("ID")),
-			h.Th(g.Text("Type")),
-			h.Th(g.Text("Name")),
-			h.Th(g.Text("Path")),
-			h.Th(g.Text("Action")),
-			h.Th(g.Text("Status")),
-			h.Th(g.Text("Created")),
-			h.Th(g.Text("Error")),
-		),
-	}
-
+	var rows []g.Node
 	for _, task := range taskPage.Tasks {
 		rows = append(rows, taskRow(task))
 	}
 
-	return h.Div(
-		h.Class("tasks-table-container"),
-		h.Table(
-			h.Class("tasks-table"),
-			h.THead(rows[0]),
-			h.TBody(g.Group(rows[1:])),
-		),
-	)
+	headers := []string{"ID", "Type", "Name", "Path", "Action", "Status", "Created", "Error"}
+	return components.DataTable("tasks-table-container", "tasks-table", "", headers, rows)
 }
 
 // taskRow renders a single task row
@@ -121,8 +87,6 @@ func taskRow(task models.Task) g.Node {
 	if task.IsDir {
 		itemType = "📁 Folder"
 	}
-
-	statusClass := "status-" + string(task.Status)
 
 	var errorNode g.Node
 	if task.Error != "" {
@@ -149,12 +113,7 @@ func taskRow(task models.Task) g.Node {
 			h.Class("action-cell"),
 			g.Text(task.ActionCode),
 		),
-		h.Td(
-			h.Span(
-				h.Class("status-badge "+statusClass),
-				g.Text(string(task.Status)),
-			),
-		),
+		h.Td(components.TaskStatusBadge(task.Status)),
 		h.Td(
 			h.Class("date-cell"),
 			g.Text(task.CreatedAt.Format("2006-01-02 15:04:05")),
