@@ -15,6 +15,7 @@ func Layout(title string, content ...g.Node) g.Node {
 				Meta(Charset("utf-8")),
 				Meta(Name("viewport"), Content("width=device-width, initial-scale=1")),
 				TitleEl(g.Text(title)),
+				Link(Rel("stylesheet"), Href(assets.Path("colors.css"))),
 				Link(Rel("stylesheet"), Href(assets.Path("styles.css"))),
 			),
 			Body(

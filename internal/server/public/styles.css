@@ -1,57 +1,10 @@
-:root {
-	--color-bg-primary: #f5f5f5;
-	--color-bg-container: #ffffff;
-	--color-bg-breadcrumb: #e9ecef;
-	--color-bg-file-item: transparent;
-	--color-bg-file-item-hover: #f8f9fa;
-	--color-bg-directory: #e7f3ff;
-	--color-bg-directory-hover: #cfe5ff;
-	--color-bg-download: #28a745;
-	--color-bg-download-hover: #218838;
-
-	--color-text-primary: #333333;
-	--color-text-secondary: #6c757d;
-	--color-text-link: #007bff;
-	--color-text-link-hover: #0056b3;
-	--color-text-white: #ffffff;
-
-	--color-border-primary: #dee2e6;
-	--color-border-accent: #007bff;
-
-	--color-shadow-light: rgba(0, 0, 0, 0.1);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--color-bg-primary: #1a1a1a;
-		--color-bg-container: #2d2d2d;
-		--color-bg-breadcrumb: #3a3a3a;
-		--color-bg-file-item: transparent;
-		--color-bg-file-item-hover: #3a3a3a;
-		--color-bg-directory: #1e3a5f;
-		--color-bg-directory-hover: #2a4a7c;
-		--color-bg-download: #28a745;
-		--color-bg-download-hover: #218838;
-
-		--color-text-primary: #e0e0e0;
-		--color-text-secondary: #a0a0a0;
-		--color-text-link: #4da3ff;
-		--color-text-link-hover: #80bdff;
-		--color-text-white: #ffffff;
-
-		--color-border-primary: #444444;
-		--color-border-accent: #4da3ff;
-
-		--color-shadow-light: rgba(0, 0, 0, 0.3);
-	}
-}
-
 body {
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+		'Helvetica Neue', Arial, sans-serif;
 	margin: 0;
 	padding: 0;
-	background-color: var(--color-bg-primary);
-	color: var(--color-text-primary);
+	background-color: var(--color-base);
+	color: var(--color-text);
 	line-height: 1.6;
 }
 
@@ -59,14 +12,14 @@ body {
 	max-width: 1200px;
 	margin: 0 auto;
 	padding: 20px;
-	background-color: var(--color-bg-container);
+	background-color: var(--color-mantle);
 	min-height: 100vh;
 	box-shadow: 0 0 10px var(--color-shadow-light);
 }
 
 h1 {
-	color: var(--color-text-primary);
-	border-bottom: 3px solid var(--color-border-accent);
+	color: var(--color-text);
+	border-bottom: 3px solid var(--color-blue);
 	padding-bottom: 10px;
 	margin-bottom: 20px;
 }
@@ -95,23 +48,23 @@ h1 {
 	align-items: flex-start;
 	flex-wrap: wrap;
 	padding: 12px 15px;
-	border: 1px solid var(--color-border-primary);
+	border: 1px solid var(--color-surface1);
 	border-radius: 5px;
 	background-color: var(--color-bg-file-item);
 	transition: background-color 0.2s, box-shadow 0.2s;
 }
 
 .file-item:hover {
-	background-color: var(--color-bg-file-item-hover);
+	background-color: var(--color-surface0);
 	box-shadow: 0 2px 5px var(--color-shadow-light);
 }
 
 .file-item.directory {
-	background-color: var(--color-bg-directory);
+	background-color: color-mix(in srgb, var(--color-sky) 20%, transparent);
 }
 
 .file-item.directory:hover {
-	background-color: var(--color-bg-directory-hover);
+	background-color: color-mix(in srgb, var(--color-sky) 35%, transparent);
 }
 
 .file-item a {
@@ -135,19 +88,19 @@ h1 {
 	margin-right: 12px;
 	object-fit: cover;
 	border-radius: 4px;
-	border: 1px solid var(--color-border-primary);
-	background-color: var(--color-bg-breadcrumb);
+	border: 1px solid var(--color-surface1);
+	background-color: var(--color-surface0);
 }
 
 .file-item .name {
 	flex: 1;
 	font-weight: 500;
-	color: var(--color-text-primary);
+	color: var(--color-text);
 }
 
 .file-item .size {
 	margin-left: 15px;
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 	font-size: 14px;
 	min-width: 80px;
 	text-align: right;
@@ -155,7 +108,7 @@ h1 {
 
 .file-item .modified {
 	margin-left: 15px;
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 	font-size: 14px;
 	min-width: 150px;
 }
@@ -163,8 +116,8 @@ h1 {
 .file-item .download-btn {
 	margin-left: 15px;
 	padding: 6px 12px;
-	background-color: var(--color-bg-download);
-	color: var(--color-text-white);
+	background-color: var(--color-green);
+	color: var(--color-crust);
 	border-radius: 4px;
 	font-size: 12px;
 	text-decoration: none;
@@ -173,24 +126,23 @@ h1 {
 }
 
 .file-item .download-btn:hover {
-	background-color: var(--color-bg-download-hover);
+	background-color: var(--color-teal);
 }
 
 .file-item .metadata {
 	margin-left: 72px;
 	margin-right: auto;
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 	font-size: 12px;
 	line-height: 1.4;
 	display: block;
 	margin-top: 4px;
 }
 
-
 .empty {
 	text-align: center;
 	padding: 40px;
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 	font-style: italic;
 }
 
@@ -215,13 +167,13 @@ h1 {
 }
 
 .notification-success {
-	background-color: #28a745;
-	color: white;
+	background-color: var(--color-green);
+	color: var(--color-crust);
 }
 
 .notification-error {
-	background-color: #dc3545;
-	color: white;
+	background-color: var(--color-red);
+	color: var(--color-crust);
 }
 
 .notification.fade-out {
@@ -251,10 +203,10 @@ h1 {
 /* Shared Navigation Styles */
 .breadcrumb,
 .page-nav {
-	background-color: var(--color-bg-breadcrumb);
+	background-color: var(--color-surface0);
 	padding: 12px 15px;
 	border-radius: 5px;
-	border: 1px solid var(--color-border-primary);
+	border: 1px solid var(--color-surface1);
 	margin-bottom: 20px;
 	font-size: 14px;
 }
@@ -268,36 +220,36 @@ h1 {
 
 .breadcrumb a,
 .page-nav a {
-	color: var(--color-text-link);
+	color: var(--color-blue);
 	text-decoration: none;
 	transition: color 0.2s;
 }
 
 .breadcrumb a:hover,
 .page-nav a:hover {
-	color: var(--color-text-link-hover);
+	color: var(--color-sapphire);
 	text-decoration: underline;
 }
 
 .nav-separator {
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 }
 
 /* Create Action Form */
 .create-action-form {
-	background-color: var(--color-bg-breadcrumb);
+	background-color: var(--color-surface0);
 	padding: 24px;
 	border-radius: 8px;
 	margin-bottom: 32px;
-	border: 1px solid var(--color-border-primary);
+	border: 1px solid var(--color-surface1);
 }
 
 .create-action-form h2 {
 	margin-top: 0;
 	margin-bottom: 20px;
 	font-size: 18px;
-	color: var(--color-text-primary);
-	border-bottom: 2px solid var(--color-border-accent);
+	color: var(--color-text);
+	border-bottom: 2px solid var(--color-blue);
 	padding-bottom: 8px;
 }
 
@@ -316,17 +268,17 @@ h1 {
 .form-row label {
 	font-weight: 600;
 	font-size: 13px;
-	color: var(--color-text-primary);
+	color: var(--color-text);
 }
 
-.form-row input[type="text"],
-.form-row input[type="number"],
+.form-row input[type='text'],
+.form-row input[type='number'],
 .action-dropdown {
 	padding: 10px 12px;
-	border: 1px solid var(--color-border-primary);
+	border: 1px solid var(--color-surface1);
 	border-radius: 5px;
-	background-color: var(--color-bg-container);
-	color: var(--color-text-primary);
+	background-color: var(--color-mantle);
+	color: var(--color-text);
 	font-size: 14px;
 	transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -337,28 +289,28 @@ h1 {
 	cursor: pointer;
 }
 
-.form-row input[type="text"]:focus,
-.form-row input[type="number"]:focus,
+.form-row input[type='text']:focus,
+.form-row input[type='number']:focus,
 .action-dropdown:focus,
 .action-dropdown:hover {
 	outline: none;
-	border-color: var(--color-border-accent);
+	border-color: var(--color-blue);
 	box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
 }
 
-.form-row input[type="checkbox"] {
+.form-row input[type='checkbox'] {
 	width: 20px;
 	height: 20px;
 	cursor: pointer;
-	accent-color: var(--color-border-accent);
+	accent-color: var(--color-blue);
 }
 
 /* Button Styles */
 .btn-primary {
 	grid-column: 1 / -1;
 	padding: 12px 24px;
-	background-color: var(--color-border-accent);
-	color: white;
+	background-color: var(--color-blue);
+	color: var(--color-crust);
 	border: none;
 	border-radius: 6px;
 	font-size: 15px;
@@ -369,7 +321,7 @@ h1 {
 }
 
 .btn-primary:hover {
-	background-color: var(--color-text-link-hover);
+	background-color: var(--color-sapphire);
 	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 	transform: translateY(-1px);
 }
@@ -381,8 +333,8 @@ h1 {
 
 .btn-danger {
 	padding: 8px 14px;
-	background-color: #dc3545;
-	color: white;
+	background-color: var(--color-red);
+	color: var(--color-crust);
 	border: none;
 	border-radius: 5px;
 	font-size: 13px;
@@ -392,8 +344,8 @@ h1 {
 }
 
 .btn-danger:hover {
-	background-color: #c82333;
-	box-shadow: 0 2px 6px rgba(220, 53, 69, 0.3);
+	background-color: var(--color-maroon);
+	box-shadow: 0 2px 6px color-mix(in srgb, var(--color-red) 30%, transparent);
 }
 
 .btn-small {
@@ -403,8 +355,8 @@ h1 {
 
 /* Shared Data Table */
 .data-table-container {
-	background-color: var(--color-bg-container);
-	border: 1px solid var(--color-border-primary);
+	background-color: var(--color-mantle);
+	border: 1px solid var(--color-surface1);
 	border-radius: 8px;
 	overflow: hidden;
 	box-shadow: 0 2px 4px var(--color-shadow-light);
@@ -418,7 +370,7 @@ h1 {
 }
 
 .data-table thead {
-	background-color: var(--color-bg-breadcrumb);
+	background-color: var(--color-surface0);
 	position: sticky;
 	top: 0;
 }
@@ -427,17 +379,17 @@ h1 {
 	padding: 14px 16px;
 	text-align: left;
 	font-weight: 600;
-	color: var(--color-text-primary);
+	color: var(--color-text);
 	font-size: 13px;
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
-	border-bottom: 2px solid var(--color-border-primary);
+	border-bottom: 2px solid var(--color-surface1);
 }
 
 .data-table td {
 	padding: 14px 16px;
-	border-bottom: 1px solid var(--color-border-primary);
-	color: var(--color-text-primary);
+	border-bottom: 1px solid var(--color-surface1);
+	color: var(--color-text);
 	vertical-align: middle;
 }
 
@@ -446,7 +398,7 @@ h1 {
 }
 
 .data-table tbody tr:hover {
-	background-color: var(--color-bg-file-item-hover);
+	background-color: var(--color-surface0);
 }
 
 .data-table tbody tr:last-child td {
@@ -464,11 +416,11 @@ h1 {
 	font-family: 'Courier New', monospace;
 	font-size: 13px;
 	font-weight: 600;
-	color: var(--color-text-link);
+	color: var(--color-blue);
 }
 
 .description-cell {
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 	font-size: 13px;
 	max-width: 300px;
 }
@@ -502,23 +454,23 @@ h1 {
 }
 
 .toggle-enabled {
-	background-color: #28a745;
-	color: white;
+	background-color: var(--color-green);
+	color: var(--color-crust);
 }
 
 .toggle-enabled:hover {
-	background-color: #218838;
-	box-shadow: 0 2px 6px rgba(40, 167, 69, 0.3);
+	background-color: var(--color-teal);
+	box-shadow: 0 2px 6px color-mix(in srgb, var(--color-green) 30%, transparent);
 }
 
 .toggle-disabled {
-	background-color: #6c757d;
-	color: white;
+	background-color: var(--color-overlay0);
+	color: var(--color-crust);
 }
 
 .toggle-disabled:hover {
-	background-color: #5a6268;
-	box-shadow: 0 2px 6px rgba(108, 117, 125, 0.3);
+	background-color: var(--color-overlay1);
+	box-shadow: 0 2px 6px color-mix(in srgb, var(--color-overlay0) 30%, transparent);
 }
 
 /* Shared button styles for filters and pagination */
@@ -538,9 +490,9 @@ h1 {
 .filter-btn,
 .page-btn {
 	padding: 8px 12px;
-	background-color: var(--color-bg-breadcrumb);
-	color: var(--color-text-primary);
-	border: 1px solid var(--color-border-primary);
+	background-color: var(--color-surface0);
+	color: var(--color-text);
+	border: 1px solid var(--color-surface1);
 	border-radius: 4px;
 	text-decoration: none;
 	font-size: 14px;
@@ -555,15 +507,15 @@ h1 {
 
 .filter-btn:hover,
 .page-btn:hover {
-	background-color: var(--color-bg-file-item-hover);
-	border-color: var(--color-border-accent);
+	background-color: var(--color-surface0);
+	border-color: var(--color-blue);
 }
 
 .filter-btn.active,
 .page-btn.active {
-	background-color: var(--color-border-accent);
+	background-color: var(--color-blue);
 	color: white;
-	border-color: var(--color-border-accent);
+	border-color: var(--color-blue);
 	font-weight: 600;
 }
 
@@ -587,7 +539,7 @@ h1 {
 
 .path-cell {
 	font-family: monospace;
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 }
 
 .action-cell {
@@ -596,14 +548,14 @@ h1 {
 }
 
 .date-cell {
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 	font-size: 12px;
 	white-space: nowrap;
 }
 
 .error-text,
 .file-item .metadata.error {
-	color: #dc3545;
+	color: var(--color-red);
 	font-style: italic;
 }
 
@@ -618,23 +570,23 @@ h1 {
 }
 
 .status-pending {
-	background-color: #ffc107;
-	color: #000;
+	background-color: var(--color-yellow);
+	color: var(--color-crust);
 }
 
 .status-processing {
-	background-color: #007bff;
-	color: white;
+	background-color: var(--color-blue);
+	color: var(--color-crust);
 }
 
 .status-completed {
-	background-color: #28a745;
-	color: white;
+	background-color: var(--color-green);
+	color: var(--color-crust);
 }
 
 .status-failed {
-	background-color: #dc3545;
-	color: white;
+	background-color: var(--color-red);
+	color: var(--color-crust);
 }
 
 /* Pagination */
@@ -647,13 +599,13 @@ h1 {
 }
 
 .pagination-info {
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 	font-size: 14px;
 }
 
 .page-ellipsis {
 	padding: 8px 4px;
-	color: var(--color-text-secondary);
+	color: var(--color-subtext0);
 }
 
 @media (max-width: 768px) {
@@ -668,48 +620,48 @@ h1 {
 	.file-item .size {
 		min-width: 60px;
 	}
-	
+
 	.notification {
 		right: 10px;
 		left: 10px;
 		max-width: none;
 	}
-	
+
 	/* Shared data table responsive styles */
 	.data-table {
 		font-size: 12px;
 	}
-	
+
 	.data-table th,
 	.data-table td {
 		padding: 10px 8px;
 	}
-	
+
 	.path-cell {
 		max-width: 150px;
 	}
-	
+
 	.name-cell {
 		max-width: 120px;
 	}
-	
+
 	.error-cell {
 		max-width: 100px;
 	}
-	
+
 	/* Action Management Mobile */
 	.create-action-form {
 		padding: 16px;
 	}
-	
+
 	.create-action-form form {
 		grid-template-columns: 1fr;
 	}
-	
+
 	.description-cell {
 		display: none;
 	}
-	
+
 	.icon-cell {
 		font-size: 20px;
 		width: 40px;
