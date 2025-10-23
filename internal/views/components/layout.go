@@ -23,7 +23,6 @@ func Layout(title string, content ...g.Node) g.Node {
 					Class("container"),
 					g.Group(content),
 				),
-				Script(Src(assets.Path("script.js"))),
 				Script(Src(assets.Path("toast.js"))),
 				Script(Src(assets.Path("htmx.js"))),
 			),

@@ -25,23 +25,23 @@ func New(dataDir string) (*DB, error) {
 	}
 
 	// Auto-migrate the schema
-	if err := gormDB.AutoMigrate(&models.Action{}, &models.Task{}); err != nil {
+	if err := gormDB.AutoMigrate(&models.Action{}, &models.ActionFilter{}, &models.ActionCommand{}, &models.Task{}); err != nil {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
 
-	// Initialize default actions if none exist
-	var count int64
-	if err := gormDB.Model(&models.Action{}).Count(&count).Error; err != nil {
-		return nil, fmt.Errorf("failed to count actions: %w", err)
-	}
-	if count == 0 {
-		defaultActions := models.DefaultActions()
-		for _, action := range defaultActions {
-			if err := gormDB.Create(&action).Error; err != nil {
-				return nil, fmt.Errorf("failed to create default action: %w", err)
-			}
-		}
-	}
+	// // Initialize default actions if none exist
+	// var count int64
+	// if err := gormDB.Model(&models.Action{}).Count(&count).Error; err != nil {
+	// 	return nil, fmt.Errorf("failed to count actions: %w", err)
+	// }
+	// if count == 0 {
+	// 	defaultActions := models.DefaultActions()
+	// 	for _, action := range defaultActions {
+	// 		if err := gormDB.Create(&action).Error; err != nil {
+	// 			return nil, fmt.Errorf("failed to create default action: %w", err)
+	// 		}
+	// 	}
+	// }
 
 	return &DB{DB: gormDB}, nil
 }
@@ -274,4 +274,89 @@ func (db *DB) DeleteAction(code string) error {
 		return fmt.Errorf("failed to delete action: %w", err)
 	}
 	return nil
+}
+
+// ========== ActionFilter Methods ==========
+
+// GetActionFilters retrieves all filters for an action
+func (db *DB) GetActionFilters(actionCode string) ([]models.ActionFilter, error) {
+	var filters []models.ActionFilter
+	if err := db.Where("action_code = ?", actionCode).Order("`order` ASC").Find(&filters).Error; err != nil {
+		return nil, fmt.Errorf("failed to get action filters: %w", err)
+	}
+	return filters, nil
+}
+
+// CreateActionFilter creates a new filter for an action
+func (db *DB) CreateActionFilter(filter *models.ActionFilter) error {
+	if err := db.Create(filter).Error; err != nil {
+		return fmt.Errorf("failed to create action filter: %w", err)
+	}
+	return nil
+}
+
+// DeleteActionFilter deletes a filter
+func (db *DB) DeleteActionFilter(actionCode, glob string) error {
+	if err := db.Where("action_code = ? AND glob = ?", actionCode, glob).Delete(&models.ActionFilter{}).Error; err != nil {
+		return fmt.Errorf("failed to delete action filter: %w", err)
+	}
+	return nil
+}
+
+// DeleteAllActionFilters deletes all filters for an action
+func (db *DB) DeleteAllActionFilters(actionCode string) error {
+	if err := db.Where("action_code = ?", actionCode).Delete(&models.ActionFilter{}).Error; err != nil {
+		return fmt.Errorf("failed to delete action filters: %w", err)
+	}
+	return nil
+}
+
+// ========== ActionCommand Methods ==========
+
+// GetActionCommand retrieves the command for an action
+func (db *DB) GetActionCommand(actionCode string) (*models.ActionCommand, error) {
+	var command models.ActionCommand
+	if err := db.First(&command, "action_code = ?", actionCode).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil // No command configured
+		}
+		return nil, fmt.Errorf("failed to get action command: %w", err)
+	}
+	return &command, nil
+}
+
+// CreateActionCommand creates or updates a command for an action
+func (db *DB) CreateActionCommand(command *models.ActionCommand) error {
+	if err := db.Save(command).Error; err != nil {
+		return fmt.Errorf("failed to create/update action command: %w", err)
+	}
+	return nil
+}
+
+// DeleteActionCommand deletes the command for an action
+func (db *DB) DeleteActionCommand(actionCode string) error {
+	if err := db.Where("action_code = ?", actionCode).Delete(&models.ActionCommand{}).Error; err != nil {
+		return fmt.Errorf("failed to delete action command: %w", err)
+	}
+	return nil
+}
+
+// GetActionWithConfig retrieves an action with all its filters and command
+func (db *DB) GetActionWithConfig(code string) (*models.Action, []models.ActionFilter, *models.ActionCommand, error) {
+	action, err := db.GetActionByCode(code)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	filters, err := db.GetActionFilters(code)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	command, err := db.GetActionCommand(code)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	return action, filters, command, nil
 }

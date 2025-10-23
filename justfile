@@ -1,3 +1,5 @@
+set dotenv-load
+
 out := "internal/server/public/colors.css"
 
 colors:
@@ -7,3 +9,6 @@ colors:
     whiskers flavor.tera --flavor mocha >> {{out}}
     echo "}" >> {{out}}
     bunx prettier --write {{out}}
+
+dev:
+    go tool goreman -b 9000 start

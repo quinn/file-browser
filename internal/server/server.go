@@ -25,7 +25,7 @@ type Server struct {
 
 func New(rootPath, port string) (*Server, error) {
 	// Initialize database
-	database, err := db.New(rootPath)
+	database, err := db.New("")
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize database: %w", err)
 	}
@@ -66,10 +66,16 @@ func (s *Server) Start() error {
 
 	// Action management (CRUD for action types)
 	e.GET("/actions/manage", s.actionsManagementPageHandler)
+	e.GET("/actions/configure/:code", s.actionConfigurationPageHandler)
 	e.POST("/api/actions", s.createActionHandler)
 	e.PUT("/api/actions/:code", s.updateActionHandler)
 	e.DELETE("/api/actions/:code", s.deleteActionHandler)
 	e.POST("/api/actions/:code/toggle", s.toggleActionHandler)
+
+	// Action filters and commands
+	e.POST("/api/actions/:code/filters", s.createFilterHandler)
+	e.DELETE("/api/actions/:code/filters/:glob", s.deleteFilterHandler)
+	e.POST("/api/actions/:code/command", s.saveCommandHandler)
 
 	fmt.Printf("Starting file browser on http://localhost:%s\n", s.port)
 	fmt.Printf("Browsing: %s\n", s.rootPath)

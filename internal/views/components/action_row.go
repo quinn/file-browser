@@ -9,7 +9,7 @@ import (
 )
 
 // ActionRow renders a single action row in the management table
-func ActionRow(action *models.Action) g.Node {
+func ActionRow(action *models.Action, configureURL string) g.Node {
 	enabledClass := "toggle-disabled"
 	enabledText := "Disabled"
 	if action.Enabled {
@@ -52,6 +52,11 @@ func ActionRow(action *models.Action) g.Node {
 		),
 		Td(
 			Class("actions-cell"),
+			A(
+				Href(configureURL),
+				Class("btn-secondary btn-small"),
+				g.Text("Configure"),
+			),
 			Button(
 				Type("button"),
 				Class("btn-danger btn-small"),
